@@ -114,10 +114,13 @@ function male() {
   const max = Math.max(...Object.values(daten.abdeckung)), teil = tage.has(tag) && (daten.abdeckung[tag] || 0) < max * 0.7;
   // Bei dünnem Fernsehprogramm sind die Termine von Anfang an offen.
   const termine = termineAm(daten.termine, arten, tag).filter((e) => !(tag === heute && e[0] && e[0] < nun - 180)), sichtbarT = offen.has('termine') !== (teil || !tage.has(tag));
-  const terminZeile = (e) => el('div.event.termin', {}, el('time', { textContent: e[0] ? uhrzeit(e[0]) : e[2] ? `bis ${tagKnapp(e[2]).split(' ')[1]}` : 'offen' }), el('span.was', {}, wahl.length > 1 ? el('i.art', { textContent: daten.arten[e[3]] }) : null, el('b', { textContent: e[4] }), e[5] ? el('i', { textContent: e[5] }) : null));
+  const terminZeile = (e) => el('div.event.termin', {}, el('time', { textContent: e[0] ? uhrzeit(e[0]) : e[2] ? `bis ${tagKnapp(e[2]).split(' ')[1]}` : 'offen' }), el('span.was', {}, el('b', { textContent: e[4] }), e[5] ? el('i', { textContent: e[5] }) : null));
+  // Mehrere Sportarten: je Sportart ein Teil. Favoriten und kurze Listen sind offen. So geht ein Skirennen nicht zwischen 50 Fußballspielen unter.
+  const jeArt = wahl.map((n) => [n, termine.filter((e) => daten.arten[e[3]] === n)]).filter(([, l]) => l.length);
+  const terminListe = () => (jeArt.length < 2 && wahl.length < 2 ? stapel(termine, terminZeile) : jeArt.map(([n, l]) => el('details', { open: l.length <= 8 || fav.includes(n) }, el('summary', { textContent: `${n} (${l.length})` }), stapel(l, terminZeile))));
   const terminTeil = !termine.length ? null : [
     klappe('termine', `${termine.length} ${termine.length === 1 ? 'Termin' : 'Termine'} ohne Senderangabe`, sichtbarT),
-    sichtbarT ? el('div.ohneliste', {}, el('p.leise', { textContent: 'Der Sender steht oft erst wenige Tage vorher fest. „offen“ heißt: Die Quelle nennt keine Uhrzeit. Termine können sich ändern.' }), stapel(termine, terminZeile)) : null];
+    sichtbarT ? el('div.ohneliste', {}, el('p.leise', { textContent: 'Der Sender steht oft erst wenige Tage vorher fest. „offen“ heißt: Die Quelle nennt keine Uhrzeit. Termine können sich ändern.' }), terminListe()) : null];
   const s = altStand || Object.values(zustand.index.laender).map((l) => l.stand).sort()[0];
   w.replaceChildren(
     el('div.sportkopf', {}, el('h2', { textContent: 'Sportarten' }), el('button.knopf', { id: 'sportarten', type: 'button', onclick: oeffneWahl }, 'Auswählen')), chips,

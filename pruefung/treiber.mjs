@@ -15,7 +15,7 @@ export async function chromium(url) {
 }
 
 export async function webkit(url) {
-  const anz = ':' + (90 + (process.pid % 9)), port = 4500 + (process.pid % 400);
+  const nr = process.pid % 5000, anz = ':' + (100 + nr), port = 20000 + nr; // eigener Bildschirm je Lauf, sonst reißt ein beendeter Lauf den anderen mit
   const x = spawn('Xvfb', [anz, '-screen', '0', '500x1000x24'], { stdio: 'ignore' }); await warte(700);
   const d = spawn('WebKitWebDriver', ['--port=' + port], { env: { ...process.env, DISPLAY: anz, WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS: '1', LIBGL_ALWAYS_SOFTWARE: '1' }, stdio: 'ignore' }); await warte(900);
   const ruf = async (m, w, k) => { const r = await fetch(`http://127.0.0.1:${port}${w}`, { method: m, body: k ? JSON.stringify(k) : undefined }), j = await r.json(); if (j.value?.error) throw new Error(j.value.error + ': ' + j.value.message); return j.value; };
