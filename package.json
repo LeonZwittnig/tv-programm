@@ -1,0 +1,13 @@
+{
+  "name": "tv-programm",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test 'test/*.test.mjs'",
+    "abruf": "node job/abruf.mjs",
+    "bauen": "node job/bauen.mjs",
+    "start": "node job/server.mjs"
+  }
+}
