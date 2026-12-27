@@ -17,12 +17,24 @@ export function livestreams(ordner) {
   }
   return aus;
 }
+/** Liest config/bezahlsender/<LAND>.json. Jedes Paket braucht Quelle und Prüfdatum. */
+export function bezahlsender(ordner) {
+  const aus = {};
+  for (const f of fs.readdirSync(ordner).sort()) {
+    const land = f.replace(/\.json$/, ''), l = JSON.parse(fs.readFileSync(path.join(ordner, f), 'utf8'));
+    for (const p of l) if (!/^[a-z0-9]+$/.test(p.id) || !p.name || !p.sender?.length || !p.sender.every((m) => /^[a-z0-9*]+$/.test(m) && /[a-z0-9]{2}/.test(m)) || !/^https:\/\//.test(p.quelle || '') || !/^\d{4}-\d\d-\d\d$/.test(p.geprueft || '')) throw new Error(`Bezahlsender ${land}/${p.id}: Angaben fehlen oder sind falsch`);
+    if (new Set(l.map((p) => p.id)).size !== l.length) throw new Error(`Bezahlsender ${land}: Paket doppelt`);
+    aus[land] = l.map((p) => [p.id, p.name, p.sender]);
+  }
+  return aus;
+}
 export function baue(wurzel) {
   const von = path.join(wurzel, 'app'), nach = path.join(wurzel, 'dist');
   fs.mkdirSync(nach, { recursive: true });
   for (const n of fs.readdirSync(nach)) if (n !== 'daten') fs.rmSync(path.join(nach, n), { recursive: true });
   fs.cpSync(von, nach, { recursive: true });
   fs.writeFileSync(path.join(nach, 'livestream.json'), JSON.stringify(livestreams(path.join(wurzel, 'config', 'livestream'))));
+  fs.writeFileSync(path.join(nach, 'bezahlsender.json'), JSON.stringify(bezahlsender(path.join(wurzel, 'config', 'bezahlsender'))));
   fs.writeFileSync(path.join(nach, '.nojekyll'), '');
   const dateien = fs.readdirSync(nach, { recursive: true }).map((f) => f.split(path.sep).join('/')).filter((f) => !f.startsWith('daten') && f !== 'sw.js' && f !== '.nojekyll' && fs.statSync(path.join(nach, f)).isFile()).sort();
   const h = crypto.createHash('sha1');

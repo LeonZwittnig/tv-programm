@@ -1,0 +1,141 @@
+[
+ {
+  "id": "skysport",
+  "name": "Sky Sport Deutschland",
+  "sender": [
+   "skysport*"
+  ],
+  "quelle": "https://en.wikipedia.org/wiki/List_of_television_stations_in_Germany",
+  "geprueft": "2026-12-27"
+ },
+ {
+  "id": "skycinema",
+  "name": "Sky Cinema",
+  "sender": [
+   "skycinema*"
+  ],
+  "quelle": "https://en.wikipedia.org/wiki/List_of_television_stations_in_Germany",
+  "geprueft": "2026-12-27"
+ },
+ {
+  "id": "sky",
+  "name": "Sky Serien und Dokus",
+  "sender": [
+   "skyatlantic",
+   "skycrime",
+   "skydocumentaries",
+   "skykrimi",
+   "skynature",
+   "skyone",
+   "skyreplay",
+   "skyshowcase",
+   "13thstreet",
+   "universaltv",
+   "syfy"
+  ],
+  "quelle": "https://en.wikipedia.org/wiki/List_of_television_stations_in_Germany",
+  "geprueft": "2026-12-27"
+ },
+ {
+  "id": "dazn",
+  "name": "DAZN",
+  "sender": [
+   "dazn",
+   "dazn1",
+   "dazn2"
+  ],
+  "quelle": "https://en.wikipedia.org/wiki/List_of_television_stations_in_Germany",
+  "geprueft": "2026-12-27"
+ },
+ {
+  "id": "magentasport",
+  "name": "MagentaSport",
+  "sender": [
+   "sport*myteamtv",
+   "mssport"
+  ],
+  "quelle": "https://www.telekom.de/magenta-sport",
+  "geprueft": "2026-12-27"
+ },
+ {
+  "id": "sportdigital",
+  "name": "Sportdigital, SPORT1+ und eSports",
+  "sender": [
+   "sportdigital*",
+   "sport1plus",
+   "esports1",
+   "esportsone"
+  ],
+  "quelle": "https://en.wikipedia.org/wiki/List_of_television_stations_in_Germany",
+  "geprueft": "2026-12-27"
+ },
+ {
+  "id": "eurosport2",
+  "name": "Eurosport 2",
+  "sender": [
+   "eurosport2"
+  ],
+  "quelle": "https://en.wikipedia.org/wiki/List_of_television_stations_in_Germany",
+  "geprueft": "2026-12-27"
+ },
+ {
+  "id": "filme",
+  "name": "Weitere Filme und Serien",
+  "sender": [
+   "axn*",
+   "warnertv*",
+   "rtlcrime",
+   "rtlliving",
+   "rtlpassion",
+   "prosiebenfun",
+   "sat1emotions",
+   "kabeleinsclassics",
+   "heimatkanal",
+   "romancetv",
+   "goldstartv",
+   "kinowelttv",
+   "silverline"
+  ],
+  "quelle": "https://en.wikipedia.org/wiki/List_of_television_stations_in_Germany",
+  "geprueft": "2026-12-27"
+ },
+ {
+  "id": "doku",
+  "name": "Weitere Dokus",
+  "sender": [
+   "discoverychannel",
+   "animalplanet",
+   "nationalgeographic",
+   "natgeowild",
+   "thehistorychannel",
+   "crimeplusinvestigation",
+   "spiegelgeschichte",
+   "geotelevision",
+   "curiositychannel",
+   "marcopolotv",
+   "bergblick",
+   "bongusto",
+   "automotorsport",
+   "motorvisionplus",
+   "extremesports"
+  ],
+  "quelle": "https://en.wikipedia.org/wiki/List_of_television_stations_in_Germany",
+  "geprueft": "2026-12-27"
+ },
+ {
+  "id": "kinder",
+  "name": "Kinder und Musik",
+  "sender": [
+   "cartoonito",
+   "cartoonnetwork",
+   "nickjr",
+   "nicktoons",
+   "fixfoxi",
+   "jukebox",
+   "gutelaunetv",
+   "classica"
+  ],
+  "quelle": "https://en.wikipedia.org/wiki/List_of_television_stations_in_Germany",
+  "geprueft": "2026-12-27"
+ }
+]

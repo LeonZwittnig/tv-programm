@@ -1,11 +1,12 @@
 // Vollbild-Blatt: Sender durch Ziehen ordnen und Favoriten markieren.
 import { zustand } from './daten.js';
 import { E, folge, sichere, favorit } from './speicher.js';
+import { hat } from './bezahl.js';
 import { el, zeichen, blatt, senderName, landName } from './ui.js';
 
 const H = 52;
 export function oeffneOrdnen(land, fertig) {
-  let liste = folge(zustand.index.laender[land].sender, E.ordnung[land], E.favoriten);
+  let liste = folge(zustand.index.laender[land].sender.filter(hat), E.ordnung[land], E.favoriten);
   const aus = new Set(E.aus[land] || []), zeilen = new Map(), wand = el('div.ordnen');
   const istFav = (k) => E.favoriten.includes(k), favZahl = () => liste.filter(istFav).length;
   // Zwei Gruppen mit je einer Überschrift. Ziehen ordnet innerhalb der Gruppe, der Stern wechselt die Gruppe.

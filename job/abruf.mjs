@@ -69,7 +69,7 @@ export function fuehreZusammen(staende, blauStand, jetztMin, log = () => {}) {
     }
   }
   for (const land of reihe) for (const quelle of reihe) for (const [k, s] of Object.entries(staende[quelle].sender)) {
-    if (inListe(land, quelle, s.home) && plan.has(k) && !listen[land].includes(k)) listen[land].push(k);
+    if (inListe(land, quelle, s.home, k) && plan.has(k) && !listen[land].includes(k)) listen[land].push(k);
   }
   let ok = 0, schlecht = [];
   for (const [k, l] of Object.entries(blauStand?.plan || {})) {

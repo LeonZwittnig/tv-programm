@@ -115,4 +115,6 @@ export function sortiere(land, liste) {
   return [...liste].sort((a, b) => r(a) - r(b) || heim(a) - heim(b) || a.name.localeCompare(b.name, 'de', { numeric: true, sensitivity: 'base' }));
 }
 /** Gehört der Sender in den Reiter Programm dieses Landes? Österreich zeigt auch die dort üblichen fremden Sender. */
-export const inListe = (land, quelle, home) => home === land || (land === 'AT' && quelle === 'AT');
+export const inListe = (land, quelle, home, k = '') => home === land || (land === 'AT' && (quelle === 'AT' || AUCH_IN_AT.test(k)));
+// Sky und DAZN gibt es auch in Österreich. Die österreichische Quelldatei nennt ihre deutschen Sender aber nur zum Teil.
+const AUCH_IN_AT = /^DE:(sky|dazn|13thstreet$|universaltv$|syfy$)/;

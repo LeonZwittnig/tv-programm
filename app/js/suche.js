@@ -1,5 +1,6 @@
 // Reiter Suche: immer alle Länder, laufende und kommende Ausstrahlungen nach Zeit.
 import { zustand } from './daten.js';
+import { hat } from './bezahl.js';
 import { $, el, zeigeSendung, senderName, landName, heimat, ladeLivestream, streamWert } from './ui.js';
 import { uhrzeit, tagVon, tagKnapp, jetzt, standText } from './zeit.js';
 
@@ -36,7 +37,7 @@ function frage() {
   if (!bereit) return;
   const q = eingabe.value.trim();
   if (q.length < 2) { nr++; ergebnis.replaceChildren(el('p.leer', { textContent: 'Gib einen Titel ein. Die Suche zeigt dir, in welchem Land die Sendung läuft.' })); status.textContent = lage(); return; }
-  werk.postMessage({ frage: q, nr: ++nr, menge });
+  werk.postMessage({ frage: q, nr: ++nr, menge, ohne: Object.keys(zustand.index.sender).filter((k) => !hat(k)) });
 }
 function male(d) {
   const nun = jetzt(), heute = tagVon(nun);
@@ -47,7 +48,8 @@ function male(d) {
     el('span.neben', { textContent: `Sprache: unbekannt · Livestream: ${streamWert(streams, k)}` }));
   const teil = (l, zahl) => [el('div.liste', {}, l.map(zeile)), zahl > l.length ? el('button.knopf', { type: 'button', textContent: `Mehr zeigen (${zahl - l.length})`, onclick: () => { menge += 200; frage(); } }) : null];
   ergebnis.replaceChildren(...[
-    d.genauZahl ? teil(d.genau, d.genauZahl) : el('p.leer', { textContent: d.aehnlichZahl ? 'Kein genauer Treffer.' : 'Keine laufende oder kommende Ausstrahlung gefunden.' }),
+    d.versteckt ? el('p.leise.versteckt', { textContent: `${d.versteckt} ${d.versteckt === 1 ? 'Ausstrahlung' : 'Ausstrahlungen'} auf Bezahlsendern ausgeblendet. In den Einstellungen wählst du, welche du hast.` }) : null,
+    d.genauZahl ? teil(d.genau, d.genauZahl) : el('p.leer', { textContent: d.versteckt ? 'Kein Treffer auf deinen Sendern.' : d.aehnlichZahl ? 'Kein genauer Treffer.' : 'Keine laufende oder kommende Ausstrahlung gefunden.' }),
     d.aehnlichZahl ? [el('h3', { textContent: 'Ähnliche Titel' }), ...teil(d.aehnlich, d.aehnlichZahl)] : null,
   ].flat().filter(Boolean));
   status.textContent = `${d.genauZahl} ${d.genauZahl === 1 ? 'Ausstrahlung' : 'Ausstrahlungen'} in allen Ländern. ${lage()}`;

@@ -1,0 +1,20 @@
+[
+ {
+  "id": "bluesport",
+  "name": "blue Sport",
+  "sender": [
+   "bluesport*"
+  ],
+  "quelle": "https://www.swisscom.ch/de/privatkunden/tv-abo/zusatzpakete/bluesport.html",
+  "geprueft": "2026-12-27"
+ },
+ {
+  "id": "mysports",
+  "name": "MySports",
+  "sender": [
+   "mysports*"
+  ],
+  "quelle": "https://www.swisscom.ch/de/privatkunden/tv-abo/zusatzpakete/mysports.html",
+  "geprueft": "2026-12-27"
+ }
+]

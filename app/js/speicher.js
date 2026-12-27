@@ -1,6 +1,6 @@
 // Einstellungen und Favoriten. Alles bleibt auf diesem Handy (localStorage).
 const NAME = 'tv.einstellungen';
-const VORGABE = { land: 'AT', modus: 'system', farbe: 'blau', favoriten: [], ordnung: {}, aus: {}, sportwahl: ['Fußball'], sportfav: [], sportaus: [] };
+const VORGABE = { land: 'AT', modus: 'system', farbe: 'blau', favoriten: [], ordnung: {}, aus: {}, sportwahl: ['Fußball'], sportfav: [], sportaus: [], konto: [] };
 const liste = (x) => (Array.isArray(x) ? [...new Set(x.filter((k) => typeof k === 'string'))] : []);
 const listen = (o) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).map(([k, v]) => [k, liste(v)]));
 
@@ -9,7 +9,7 @@ export function lies() {
   try { e = JSON.parse(localStorage.getItem(NAME)) || {}; } catch { /* leer oder gesperrt */ }
   // Früher gab es nur eine Sportart (sportart). Sie wird zur ersten Auswahl.
   const { sportart, ...rest } = e, wahl = Array.isArray(e.sportwahl) ? liste(e.sportwahl) : [typeof sportart === 'string' ? sportart : 'Fußball'];
-  return { ...VORGABE, ...rest, sportwahl: wahl, sportfav: liste(e.sportfav), sportaus: liste(e.sportaus), favoriten: liste(e.favoriten), ordnung: listen(e.ordnung), aus: listen(e.aus) };
+  return { ...VORGABE, ...rest, sportwahl: wahl, sportfav: liste(e.sportfav), sportaus: liste(e.sportaus), konto: liste(e.konto), favoriten: liste(e.favoriten), ordnung: listen(e.ordnung), aus: listen(e.aus) };
 }
 export const E = lies();
 export function sichere(aenderung = {}) {
@@ -46,4 +46,3 @@ export function sportFavorit(n, an) {
   sichere({ sportfav: an ? [...new Set([...E.sportfav, n])] : E.sportfav.filter((x) => x !== n) });
   if (an) sportWaehle([n], true);
 }
-export const sichtbar = (sender, land) => { const a = new Set(E.aus[land] || []); return folge(sender, E.ordnung[land], E.favoriten).filter((k) => !a.has(k)); };

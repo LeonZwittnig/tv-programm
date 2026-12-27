@@ -1,0 +1,11 @@
+[
+ {
+  "id": "skysport",
+  "name": "Sky Sport Österreich",
+  "sender": [
+   "skysportaustria*"
+  ],
+  "quelle": "https://en.wikipedia.org/wiki/Sky_Deutschland",
+  "geprueft": "2026-12-27"
+ }
+]

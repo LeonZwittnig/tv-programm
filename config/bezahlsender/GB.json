@@ -1,0 +1,88 @@
+[
+ {
+  "id": "skysports",
+  "name": "Sky Sports",
+  "sender": [
+   "skysports*"
+  ],
+  "quelle": "https://www.sky.com/tv/compare-tv-packages",
+  "geprueft": "2026-12-27"
+ },
+ {
+  "id": "tntsports",
+  "name": "TNT Sports",
+  "sender": [
+   "tntsports*"
+  ],
+  "quelle": "https://www.choose.co.uk/tv/guide/tnt-sports",
+  "geprueft": "2026-12-27"
+ },
+ {
+  "id": "sport",
+  "name": "Weitere Sportsender",
+  "sender": [
+   "premiersports*",
+   "racingtv",
+   "mutv",
+   "lfctv"
+  ],
+  "quelle": "https://www.virginmedia.com/tv/channels/sports",
+  "geprueft": "2026-12-27"
+ },
+ {
+  "id": "sky",
+  "name": "Sky Filme, Serien und Dokus",
+  "sender": [
+   "skycinema*",
+   "skyaction",
+   "skyadventure",
+   "skyatlantic",
+   "skycomedy",
+   "skycrime",
+   "skydocumentaries",
+   "skydrama",
+   "skyfamily",
+   "skygreats",
+   "skyhistory",
+   "skyhistory2",
+   "skykids",
+   "skynature",
+   "skyone",
+   "skyscifi",
+   "skythriller",
+   "skyvalentine",
+   "skywitness"
+  ],
+  "quelle": "https://www.choose.co.uk/tv/sky/reviews/sky-entertainment-channels/",
+  "geprueft": "2026-12-27"
+ },
+ {
+  "id": "weitere",
+  "name": "Weitere Bezahlsender",
+  "sender": [
+   "comedycentral",
+   "comedyxtra",
+   "mtv",
+   "nationalgeographic",
+   "natgeowild",
+   "crimeplusinvestigation",
+   "ualibi",
+   "ugold",
+   "discovery",
+   "discoveryhistory",
+   "discoveryscience",
+   "discoveryturbo",
+   "animalplanet",
+   "investigationdiscovery",
+   "nickelodeon",
+   "nickjr",
+   "nickjrtoo",
+   "nicktoons",
+   "cartoonnetwork",
+   "cartoonito",
+   "boomerang"
+  ],
+  "quelle": "https://www.choose.co.uk/tv/sky/reviews/sky-entertainment-channels/",
+  "geprueft": "2026-12-27"
+ }
+]

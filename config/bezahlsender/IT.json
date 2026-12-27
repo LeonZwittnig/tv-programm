@@ -1,0 +1,75 @@
+[
+ {
+  "id": "skysport",
+  "name": "Sky Sport",
+  "sender": [
+   "skysport*"
+  ],
+  "quelle": "https://en.wikipedia.org/wiki/List_of_television_channels_in_Italy",
+  "geprueft": "2026-12-27"
+ },
+ {
+  "id": "skycinema",
+  "name": "Sky Cinema",
+  "sender": [
+   "skycinema*"
+  ],
+  "quelle": "https://en.wikipedia.org/wiki/List_of_television_channels_in_Italy",
+  "geprueft": "2026-12-27"
+ },
+ {
+  "id": "sky",
+  "name": "Sky Serien und Dokus",
+  "sender": [
+   "skyuno",
+   "skyunoplus",
+   "skyatlantic",
+   "skyserie",
+   "skyinvestigation",
+   "skycollection",
+   "skycrime",
+   "skydocumentaries",
+   "skyadventure",
+   "skynature",
+   "skyarte"
+  ],
+  "quelle": "https://en.wikipedia.org/wiki/List_of_television_channels_in_Italy",
+  "geprueft": "2026-12-27"
+ },
+ {
+  "id": "dazn",
+  "name": "DAZN und Eurosport",
+  "sender": [
+   "dazn*",
+   "eurosport*"
+  ],
+  "quelle": "https://www.facile.it/pay-tv/piattaforme/dazn.html",
+  "geprueft": "2026-12-27"
+ },
+ {
+  "id": "klub",
+  "name": "Klubsender",
+  "sender": [
+   "intertv",
+   "milantv"
+  ],
+  "quelle": "https://www.facile.it/pay-tv/piattaforme/dazn.html",
+  "geprueft": "2026-12-27"
+ },
+ {
+  "id": "weitere",
+  "name": "Weitere Bezahlsender",
+  "sender": [
+   "comedycentral",
+   "mtv",
+   "nickelodeon",
+   "nickjr",
+   "cartoonnetwork",
+   "boomerang",
+   "classcnbc",
+   "cacciaepesca"
+  ],
+  "quelle": "https://en.wikipedia.org/wiki/List_of_television_channels_in_Italy",
+  "geprueft": "2026-12-27"
+ }
+]

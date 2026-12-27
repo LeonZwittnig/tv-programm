@@ -9,9 +9,10 @@ import { zeitpunkt, uhrzeit, tagPlus, tagVon } from '../app/js/zeit.js';
 // Die Module brauchen beim Laden nur sehr wenig vom Browser.
 globalThis.addEventListener ||= () => {};
 const { baueReihe, wochen } = await import('../app/js/programm.js');
-const { folge, lies, sportListe } = await import('../app/js/speicher.js');
-const { teile, tagArt } = await import('../app/js/sport.js');
-const { livestreams } = await import('../job/bauen.mjs');
+const { E, folge, lies, sportListe } = await import('../app/js/speicher.js');
+const { setzePakete, paketVon, hat, paketeIn, schaltePaket, schalteSender, sichtbar } = await import('../app/js/bezahl.js');
+const { teile, tagArt, klasse } = await import('../app/js/sport.js');
+const { livestreams, bezahlsender } = await import('../job/bauen.mjs');
 const { schreibe } = await import('../job/ausgabe.mjs');
 
 const tage = (von, n) => Array.from({ length: n }, (_, i) => { const t = tagPlus(von, i); return [t, zeitpunkt(t), zeitpunkt(tagPlus(t, 1))]; });
@@ -48,6 +49,7 @@ test('Sport: meine Sender zuerst, ohne Live-Angabe getrennt, Tag in österreichi
   assert.deepEqual(teile(plan, ['DE:x', 'AT:y'], new Set(), '2026-12-27', new Set()), { live: [], ohne: [] });
   assert.deepEqual(r.live.map((p) => p[5]), ['mein', 'fremd']); assert.deepEqual(r.ohne.map((p) => p[5]), ['ohne']);
   assert.equal(tagArt('a', new Set(['a']), new Set(['a'])), 'live'); assert.equal(tagArt('a', new Set(['a']), new Set()), 'ruhig'); assert.equal(tagArt('a', new Set(), new Set()), 'leer');
+  assert.equal(tagArt('a', new Set(['a']), new Set(), new Set(['a'])), 'fern'); assert.equal(tagArt('a', new Set(['a']), new Set(['a']), new Set(['a'])), 'live');
 });
 test('Sportarten: mehrere Auswahlen, Favoriten zuerst, Ausgeblendetes fehlt, alte Einstellung bleibt', () => {
   const da = ['Tennis', 'Weiterer Sport', 'Fußball', 'Darts'];
@@ -56,6 +58,25 @@ test('Sportarten: mehrere Auswahlen, Favoriten zuerst, Ausgeblendetes fehlt, alt
   assert.deepEqual(mit(null).sportwahl, ['Fußball']); const m = mit({ sportart: 'Tennis', land: 'DE' }); assert.deepEqual(m.sportwahl, ['Tennis']); assert.equal(m.land, 'DE'); assert.equal('sportart' in m, false);
   assert.deepEqual(mit({ sportwahl: [] }).sportwahl, []); assert.deepEqual(mit({ sportwahl: ['a', 'a', 3], sportfav: 'x' }).sportwahl, ['a']);
   Object.defineProperty(globalThis, 'localStorage', { configurable: true, writable: true, value: alt });
+});
+test('Bezahlsender: fehlen, bis der Nutzer sie einschaltet, ganze Pakete und einzelne Sender', () => {
+  setzePakete({ DE: [['skysport', 'Sky Sport', ['skysport*']], ['dazn', 'DAZN', ['dazn1', 'dazn2']]] }); E.konto = []; E.aus = {}; E.ordnung = {}; E.favoriten = [];
+  const alle = ['AT:orf1', 'DE:skysport1', 'DE:skysport2', 'DE:skysportnews', 'DE:dazn1', 'AT:skysportx'];
+  assert.equal(paketVon('DE:skysport2'), 'DE/skysport'); assert.equal(paketVon('AT:skysportx'), null);
+  assert.deepEqual(sichtbar(alle, 'AT'), ['AT:orf1', 'AT:skysportx']);
+  const [sky, dazn] = paketeIn(alle); assert.deepEqual([sky.sender.length, dazn.sender.length], [3, 1]);
+  schaltePaket(sky, true); assert.deepEqual(E.konto, ['DE/skysport']); assert.ok(hat('DE:skysport99')); assert.ok(!hat('DE:dazn1'));
+  schalteSender(sky, 'DE:skysport2', false); assert.ok(hat('DE:skysport1') && !hat('DE:skysport2') && hat('DE:skysportnews'));
+  schalteSender(sky, 'DE:skysport2', true); assert.deepEqual(E.konto, ['DE/skysport']);
+  schaltePaket(dazn, true); schaltePaket(sky, false); assert.deepEqual(E.konto, ['DE/dazn']); schaltePaket(dazn, false); schalteSender(sky, 'DE:skysport1', true); assert.deepEqual(E.konto, ['DE:skysport1']);
+  const imLand = new Set(['AT:orf1', 'AT:zu', 'DE:skysport1']), heim = new Set(['AT:orf1', 'DE:skysport1']);
+  assert.deepEqual(['AT:orf1', 'DE:skysport1', 'AT:zu', 'GB:bbcone', 'DE:dazn1'].map((k) => klasse(k, heim, imLand, hat)), ['heim', 'heim', 'aus', 'fern', 'bezahlt']); E.konto = [];
+});
+test('Bezahlsender: Alle Dateien haben Quelle und Datum, freie Sender sind nicht dabei', () => {
+  const tab = bezahlsender(new URL('../config/bezahlsender', import.meta.url).pathname); assert.deepEqual(Object.keys(tab).sort(), ['AT', 'CH', 'DE', 'ES', 'FR', 'GB', 'IT', 'US']); setzePakete(tab);
+  for (const k of ['AT:orf1', 'AT:orf2', 'AT:orfiii', 'AT:orfsport', 'AT:servustv', 'AT:atv', 'AT:puls4', 'DE:daserste', 'DE:sport1', 'DE:eurosport1', 'CH:srfzwei', 'CH:bluezoomd', 'GB:bbcone', 'GB:skynews', 'GB:skyarts', 'IT:rai1', 'IT:tv8', 'IT:skytg24', 'FR:tf1', 'FR:cnews', 'ES:la1', 'US:abc', 'US:nbc']) assert.equal(paketVon(k), null, k);
+  for (const k of ['AT:skysportaustria1', 'DE:skysport1', 'DE:skysportbundesliga1', 'DE:dazn1', 'GB:tntsports1', 'IT:skysportuno', 'FR:canalplus', 'FR:beinsports1', 'ES:movistardeportes1', 'US:hbo', 'US:espn', 'CH:mysportseins']) assert.ok(paketVon(k), k);
+  const o = fs.mkdtempSync(path.join(os.tmpdir(), 'bz-')); fs.writeFileSync(o + '/AT.json', JSON.stringify([{ id: 'a', name: 'A', sender: ['abc'], geprueft: '2026-12-27' }])); assert.throws(() => bezahlsender(o)); fs.rmSync(o, { recursive: true }); setzePakete({});
 });
 test('Livestream: ohne Quelle oder Prüfdatum gilt „unbekannt“, alle echten Dateien sind gültig', () => {
   const o = fs.mkdtempSync(path.join(os.tmpdir(), 'ls-')); fs.mkdirSync(o + '/AT');

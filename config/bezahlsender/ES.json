@@ -1,0 +1,68 @@
+[
+ {
+  "id": "movistar",
+  "name": "Movistar Plus+",
+  "sender": [
+   "movistar*",
+   "mplus*",
+   "*pormplus",
+   "cazaypesca",
+   "laligatv*"
+  ],
+  "quelle": "https://en.wikipedia.org/wiki/Movistar_Plus%2B",
+  "geprueft": "2026-12-27"
+ },
+ {
+  "id": "dazn",
+  "name": "DAZN",
+  "sender": [
+   "dazn*"
+  ],
+  "quelle": "https://comparaiso.es/tv/canales",
+  "geprueft": "2026-12-27"
+ },
+ {
+  "id": "eurosport",
+  "name": "Eurosport",
+  "sender": [
+   "eurosport*"
+  ],
+  "quelle": "https://comparaiso.es/tv/canales",
+  "geprueft": "2026-12-27"
+ },
+ {
+  "id": "weitere",
+  "name": "Weitere Bezahlsender",
+  "sender": [
+   "amc",
+   "amcbreak",
+   "axn",
+   "axnmovies",
+   "calle13",
+   "syfy",
+   "tcm",
+   "warnertv",
+   "comedycentral",
+   "mtvespana",
+   "nickelodeon",
+   "nickjunior",
+   "canalhistoria",
+   "odisea",
+   "nationalgeographic",
+   "nationalgeographicwild",
+   "discoverychannel",
+   "canalcocina",
+   "decasa",
+   "solmusica",
+   "cosmo",
+   "somos",
+   "hollywood",
+   "sundancetv",
+   "xtrm",
+   "dark",
+   "skyshowtime"
+  ],
+  "quelle": "https://comparaiso.es/tv/canales",
+  "geprueft": "2026-12-27"
+ }
+]

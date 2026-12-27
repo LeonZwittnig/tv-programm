@@ -1,6 +1,7 @@
 // Reiter Programm: ein Rollbereich für beide Richtungen. Nur der sichtbare Ausschnitt steht im Dokument.
 import { zustand, lade } from './daten.js';
-import { E, sichtbar, favorit, sichere } from './speicher.js';
+import { E, favorit, sichere } from './speicher.js';
+import { sichtbar } from './bezahl.js';
 import { $, el, zeichen, blatt, zeigeSendung, senderName, landName, heimat, meldung } from './ui.js';
 import { zeitpunkt, uhrzeit, tagVon, tagPlus, tagName, tagKnapp, jetzt, MONATE, standText } from './zeit.js';
 import { oeffneOrdnen } from './ordnen.js';

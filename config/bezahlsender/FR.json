@@ -1,0 +1,83 @@
+[
+ {
+  "id": "canalplus",
+  "name": "CANAL+",
+  "sender": [
+   "canalplus*"
+  ],
+  "quelle": "https://en.wikipedia.org/wiki/List_of_television_stations_in_France",
+  "geprueft": "2026-12-27"
+ },
+ {
+  "id": "bein",
+  "name": "beIN SPORTS",
+  "sender": [
+   "bein*"
+  ],
+  "quelle": "https://www.ariase.com/streaming/dossiers/bein-sports",
+  "geprueft": "2026-12-27"
+ },
+ {
+  "id": "rmcsport",
+  "name": "RMC Sport",
+  "sender": [
+   "rmcsport*"
+  ],
+  "quelle": "https://www.echosdunet.net/tv/chaines/rmc-sport",
+  "geprueft": "2026-12-27"
+ },
+ {
+  "id": "dazn",
+  "name": "DAZN",
+  "sender": [
+   "dazn*"
+  ],
+  "quelle": "https://en.wikipedia.org/wiki/List_of_television_stations_in_France",
+  "geprueft": "2026-12-27"
+ },
+ {
+  "id": "weitere",
+  "name": "Weitere Bezahlsender",
+  "sender": [
+   "ocs",
+   "13emerue",
+   "ab1",
+   "action",
+   "animaux",
+   "automotolachaine",
+   "boomerang",
+   "canalj",
+   "cartoonito",
+   "cartoonnetwork",
+   "chasseetpeche",
+   "comedycentral",
+   "crimedistrict",
+   "discoverychannel",
+   "discoveryinvestigation",
+   "equidia",
+   "mangas",
+   "mezzo",
+   "mezzolive",
+   "mtv",
+   "nickelodeon",
+   "nickelodeonjunior",
+   "nickelodeonteen",
+   "parispremiere",
+   "rtl9",
+   "scienceetvietv",
+   "serieclub",
+   "syfy",
+   "tcmcinema",
+   "teva",
+   "tiji",
+   "toutelhistoire",
+   "trek",
+   "tvbreizh",
+   "ushuaiatv",
+   "warnertv",
+   "warnertvnext"
+  ],
+  "quelle": "https://en.wikipedia.org/wiki/List_of_television_stations_in_France",
+  "geprueft": "2026-12-27"
+ }
+]

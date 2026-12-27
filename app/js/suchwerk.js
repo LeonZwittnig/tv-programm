@@ -26,10 +26,10 @@ async function baue(neu) {
   index = new Suchindex(texte); index.texte = texte;
   postMessage({ art: 'bereit', fehlt, stand, leer: !texte.length });
 }
-function suche({ frage, nr, ab, menge }) {
-  const r = index.suche(frage), jetzt = Date.now() / 60000;
-  const sammle = (s) => { const aus = []; for (const x of s) { const [t, u] = index.texte[x].split('\n'); for (const [a, d, k] of paare[x]) if (a + d > jetzt) aus.push([a, d, k, t, u]); } return aus.sort((p, q) => p[0] - q[0] || (p[2] < q[2] ? -1 : 1)); };
-  const g = sammle(r.genau), v = sammle(r.aehnlich);
-  postMessage({ art: 'treffer', nr, genau: g.slice(0, menge), genauZahl: g.length, aehnlich: v.slice(0, menge), aehnlichZahl: v.length, ab });
+function suche({ frage, nr, ab, menge, ohne = [] }) {
+  const r = index.suche(frage), jetzt = Date.now() / 60000, weg = new Set(ohne); let versteckt = 0;
+  const sammle = (s) => { const aus = []; for (const x of s) { const [t, u] = index.texte[x].split('\n'); for (const [a, d, k] of paare[x]) if (a + d > jetzt) { if (weg.has(k)) versteckt++; else aus.push([a, d, k, t, u]); } } return aus.sort((p, q) => p[0] - q[0] || (p[2] < q[2] ? -1 : 1)); };
+  const g = sammle(r.genau), zahl = versteckt, v = sammle(r.aehnlich);
+  postMessage({ art: 'treffer', nr, genau: g.slice(0, menge), genauZahl: g.length, aehnlich: v.slice(0, menge), aehnlichZahl: v.length, versteckt: zahl, ab });
 }
 onmessage = ({ data }) => { if (data.art === 'daten') baue(data.index); else if (index) suche(data); };

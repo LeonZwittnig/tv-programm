@@ -3,6 +3,7 @@ import { zustand, indexAusCache, indexNeu, lade, aeltesterStand } from './daten.
 import { E } from './speicher.js';
 import { $ } from './ui.js';
 import { jetzt, tagVon, tagPlus, standText } from './zeit.js';
+import { ladePakete } from './bezahl.js';
 import * as programm from './programm.js';
 import * as sport from './sport.js';
 import * as einstellungen from './einstellungen.js';
@@ -45,7 +46,7 @@ async function gleicheAb() {
 programm.starte(); suche.starte();
 for (const b of document.querySelectorAll('[data-reiter]')) b.addEventListener('click', () => zeige(b.dataset.reiter));
 $('nav').addEventListener('dblclick', (e) => e.preventDefault());
-await indexAusCache();
+await Promise.all([ladePakete(), indexAusCache()]);
 if (zustand.index) programm.zeichne({ sprung: jetzt() });
 $('#start')?.remove();
 hinweis();

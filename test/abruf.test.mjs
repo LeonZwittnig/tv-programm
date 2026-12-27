@@ -6,7 +6,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { xmlZeit, entziffern, sendungen, sender } from '../job/xmltv.mjs';
 import { lade, werteAus, fuehreZusammen, lauf } from '../job/abruf.mjs';
-import { senderAus, kurz, zoneFalsch, PFLICHT } from '../job/sender.mjs';
+import { inListe, senderAus, kurz, zoneFalsch, PFLICHT } from '../job/sender.mjs';
 import { ordne } from '../job/ausgabe.mjs';
 import * as blue from '../job/blue.mjs';
 import { zeitpunkt, uhrzeit } from '../app/js/zeit.js';
@@ -106,4 +106,8 @@ test('blue TV mit falschem Programm wird abgelehnt', () => {
   assert.equal(gut.plan.get('AT:orf1').length, 8);
   const schlecht = fuehreZusammen({ AT: s }, { stand: 'b', plan: { 'AT:orf1': lang.map((p) => ({ ...p, titel: 'Fremdes' })) } }, JETZT);
   assert.equal(schlecht.plan.get('AT:orf1').length, 5);
+});
+test('Österreichische Liste: enthält auch die deutschen Sender von Sky und DAZN', () => {
+  assert.ok(inListe('AT', 'DE', 'DE', 'DE:skysportbundesliga1') && inListe('AT', 'DE', 'DE', 'DE:dazn1') && inListe('AT', 'AT', 'DE', 'DE:zdf') && inListe('DE', 'DE', 'DE', 'DE:wdr'));
+  assert.ok(!inListe('AT', 'DE', 'DE', 'DE:hamburg1') && !inListe('AT', 'GB', 'GB', 'GB:skysportsf1') && !inListe('DE', 'AT', 'AT', 'AT:orf1') && !inListe('CH', 'DE', 'DE', 'DE:dazn1'));
 });

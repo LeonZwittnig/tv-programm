@@ -20,6 +20,7 @@ Die Bedienprüfung braucht `dist/` mit Daten. Chromium: Playwright. WebKit: `apt
 - `job/abruf.mjs` holt die Quellen, prüft sie und schreibt `dist/daten`. `zustand/` hält den letzten guten Stand je Quelle.
 - `job/sender.mjs`: Sendernamen, Heimatland, Reihenfolge, aussortierte Sender. `job/sport.mjs`: Sportarten und Live-Erkennung.
 - `job/blue.mjs`: spätere Tage von blue TV. `job/ausgabe.mjs`: Dateien für die App.
+- `app/js/bezahl.js`: welche Sender der Nutzer sehen darf.
 - `app/`: die App. `config/livestream/<LAND>/<sender>.json`: Livestream je Sender.
 - `.github/workflows/programm.yml`: dreimal täglich Abruf, Tests, Bauen, Veröffentlichen.
 
@@ -32,6 +33,9 @@ Die Bedienprüfung braucht `dist/` mit Daten. Chromium: Playwright. WebKit: `apt
 - **Fehlerfall:** Schlägt ein Land fehl, gilt sein letzter guter Stand. Bei Österreich müssen die sieben Pflichtsender vorhanden sein.
 - **Live:** nur mit Hinweis in Titel, Untertitel, Beschreibung oder Kategorie. Die Quellen markieren vieles nicht (z. B. ORF-Skirennen).
 - **Sportarten:** `sportwahl` (gewählt), `sportfav` (Favoriten), `sportaus` (ausgeblendet, geht vor). Ein neuer Favorit wird gleich gewählt. Neue Sportarten sind sichtbar, aber nicht gewählt.
+- **Bezahlsender:** `config/bezahlsender/<LAND>.json` nennt Pakete mit `sender` (Schlüssel, `*` als Platzhalter), `quelle` und `geprueft`. Sie fehlen in Programm, Sport und Suche, bis sie in `E.konto` stehen (`DE/dazn` ganzes Paket, `DE:dazn1` einzelner Sender). Ohne Beleg gehört ein Sender in kein Paket und bleibt sichtbar.
+- **Österreichische Liste:** enthält zusätzlich die deutschen Sender von Sky und DAZN (`AUCH_IN_AT` in `job/sender.mjs`).
+- **Reiter Sport:** zeigt zuerst das Land aus den Einstellungen (nur sichtbare Sender). „Andere Länder“ ist zugeklappt. Ein voller Punkt im Kalender heißt live im eigenen Land, ein Ring live nur in anderen Ländern.
 - **Sprache:** Die Quellen nennen nur die Sprache des Programmtextes. Die App zeigt darum „unbekannt“.
 - **Livestream:** Werte `gratis`, `konto`, `bezahlt`, `unbekannt`. Ohne `quelle` und `geprueft` gilt `unbekannt`.
 - **Aussortiert:** Erotik, +1-Kanäle, Radio, US-Regionalsender, fremde Sender in den Listen von CH, FR, GB, IT, ES und US.
