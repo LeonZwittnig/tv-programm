@@ -9,7 +9,7 @@ import { zeitpunkt, uhrzeit, tagPlus, tagVon } from '../app/js/zeit.js';
 // Die Module brauchen beim Laden nur sehr wenig vom Browser.
 globalThis.addEventListener ||= () => {};
 const { baueReihe, wochen } = await import('../app/js/programm.js');
-const { folge } = await import('../app/js/speicher.js');
+const { folge, lies, sportListe } = await import('../app/js/speicher.js');
 const { teile, tagArt } = await import('../app/js/sport.js');
 const { livestreams } = await import('../job/bauen.mjs');
 const { schreibe } = await import('../job/ausgabe.mjs');
@@ -43,9 +43,19 @@ test('Senderfolge: Favoriten oben, eigene Ordnung, neue und verschwundene Sender
 });
 test('Sport: meine Sender zuerst, ohne Live-Angabe getrennt, Tag in österreichischer Zeit', () => {
   const s = (z) => zeitpunkt('2026-12-27', z), plan = [[s('20:00'), 60, 0, 1, 1, 'fremd'], [s('21:00'), 60, 1, 1, 1, 'mein'], [s('22:00'), 60, 1, 1, 0, 'ohne'], [s('23:59') + 1, 60, 1, 1, 1, 'morgen'], [s('20:00'), 60, 1, 2, 1, 'andere Art']];
-  const r = teile(plan, ['DE:x', 'AT:y'], 1, '2026-12-27', new Set(['AT:y']));
+  const r = teile(plan, ['DE:x', 'AT:y'], new Set([1]), '2026-12-27', new Set(['AT:y']));
+  const zwei = teile(plan, ['DE:x', 'AT:y'], new Set([1, 2]), '2026-12-27', new Set(['AT:y'])); assert.deepEqual(zwei.live.map((p) => p[5]), ['andere Art', 'mein', 'fremd']);
+  assert.deepEqual(teile(plan, ['DE:x', 'AT:y'], new Set(), '2026-12-27', new Set()), { live: [], ohne: [] });
   assert.deepEqual(r.live.map((p) => p[5]), ['mein', 'fremd']); assert.deepEqual(r.ohne.map((p) => p[5]), ['ohne']);
   assert.equal(tagArt('a', new Set(['a']), new Set(['a'])), 'live'); assert.equal(tagArt('a', new Set(['a']), new Set()), 'ruhig'); assert.equal(tagArt('a', new Set(), new Set()), 'leer');
+});
+test('Sportarten: mehrere Auswahlen, Favoriten zuerst, Ausgeblendetes fehlt, alte Einstellung bleibt', () => {
+  const da = ['Tennis', 'Weiterer Sport', 'Fußball', 'Darts'];
+  assert.deepEqual(sportListe(da, { sportwahl: ['Fußball', 'Darts'], sportfav: ['Tennis', 'Biathlon'], sportaus: ['Darts'] }), { fav: ['Biathlon', 'Tennis'], rest: ['Fußball', 'Weiterer Sport'], wahl: ['Fußball'] });
+  const alt = globalThis.localStorage, mit = (x) => { Object.defineProperty(globalThis, 'localStorage', { configurable: true, writable: true, value: { getItem: () => x && JSON.stringify(x) } }); return lies(); };
+  assert.deepEqual(mit(null).sportwahl, ['Fußball']); const m = mit({ sportart: 'Tennis', land: 'DE' }); assert.deepEqual(m.sportwahl, ['Tennis']); assert.equal(m.land, 'DE'); assert.equal('sportart' in m, false);
+  assert.deepEqual(mit({ sportwahl: [] }).sportwahl, []); assert.deepEqual(mit({ sportwahl: ['a', 'a', 3], sportfav: 'x' }).sportwahl, ['a']);
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, writable: true, value: alt });
 });
 test('Livestream: ohne Quelle oder Prüfdatum gilt „unbekannt“, alle echten Dateien sind gültig', () => {
   const o = fs.mkdtempSync(path.join(os.tmpdir(), 'ls-')); fs.mkdirSync(o + '/AT');

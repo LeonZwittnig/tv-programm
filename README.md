@@ -20,6 +20,8 @@ Private TV-Programm-App für Android und iPhone. Alle Zeiten sind österreichisc
 ## Bedienung
 - **Datum** antippen: Tag wählen. **Zeitleiste** antippen: Hauptzeiten.
 - **Sendername** antippen: Favorit markieren oder ausblenden. **Ordnen** links oben: Sender ziehen.
+- **Sport:** Tippe auf die Knöpfe oben, um Sportarten ein- und auszuschalten. „Auswählen“ zeigt alle. Der Stern macht eine Sportart zum Favoriten.
+- **Einstellungen:** Hier blendest du Sender und Sportarten aus, die du nie sehen willst.
 - Favoriten und Einstellungen bleiben auf dem Handy. Löschst du die App, sind sie weg.
 
 Technik und Entscheidungen stehen in [CLAUDE.md](CLAUDE.md).

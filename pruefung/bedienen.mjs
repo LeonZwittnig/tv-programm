@@ -73,14 +73,29 @@ try {
   }
   if (teil !== '1') {
   if (teil === '2') { await b.js(() => localStorage.setItem('tv.einstellungen', JSON.stringify({ favoriten: ['AT:atv'], ordnung: { AT: ['AT:orfiii', 'AT:orf1'] } }))); await b.neu(); await bis(() => document.querySelectorAll('.block.sendung').length > 10); }
-  await reiter('sport'); await bis(() => document.querySelector('.kal')); pruefe('Sportarten aus den Daten', (await b.js(() => document.querySelectorAll('#sportart option').length)) > 10);
+  await reiter('sport'); await bis(() => document.querySelector('.kal')); pruefe('Sport: Start mit einer Sportart', (await texte('.chip')).map((t) => t.trim()).join() === 'Fußball', await texte('.chip'));
   pruefe('Kalender: Punkte und Tage ohne Daten', (await b.js(() => [document.querySelectorAll('.kaltag.live').length, document.querySelectorAll('.kaltag.leer').length])).every((x) => x > 0)); await bild('sport');
   await b.js(() => document.querySelector('.tagesliste').scrollIntoView()); await warte(200);
   pruefe('Liste mit Uhrzeit, Event, Sender, Land', await b.js(() => { const e = document.querySelector('.event'); return !!e && /^\d\d:\d\d$/.test(e.querySelector('time').textContent) && e.querySelectorAll('.wo b, .wo i').length === 2; }));
   pruefe('Knopf „ohne Live-Angabe“', /^\d+ Sendung(en)? ohne Live-Angabe/.test(await text('.ohne')), await text('.ohne')); await bild('sport-liste');
   const vorher = (await texte('.event')).length; await b.klick('.ohne'); await warte(400); pruefe('Tipp öffnet sie', (await texte('.event')).length > vorher); await b.js(() => document.querySelector('.ohne').scrollIntoView()); await warte(200); await bild('sport-ohne');
 
-  await reiter('einstellungen'); await warte(300); await b.klick('.segmente button:nth-child(2)'); await b.klick('.farben button:nth-child(5)'); await warte(200);
+  const marke = (id, name, sel) => b.js((id, name, sel) => { const z = [...document.querySelectorAll('.sportzeile, #sportsicht .schalter')].find((e) => e.querySelector('span').firstChild.textContent.trim() === name), e = sel ? z.querySelector(sel) : z; document.getElementById(id)?.removeAttribute('id'); e.id = id; e.scrollIntoView({ block: 'center' }); }, id, name, sel);
+  const chips = async () => (await b.js(() => [...document.querySelectorAll('.chip')].map((c) => (c.querySelector('svg') ? '*' : '') + c.textContent + (c.getAttribute('aria-pressed') === 'true' ? '+' : '-')))).join();
+  const arten = () => b.js(() => [...new Set([...document.querySelectorAll('.event .art')].map((e) => e.textContent))].sort().join());
+  await b.js(() => document.querySelector('#sport .rolle').scrollTo(0, 0)); await b.klick('#sportarten'); await bis(() => document.querySelector('.sportzeile')); await warte(300);
+  pruefe('Auswahl zeigt die Sportarten aus den Daten', (await b.js(() => document.querySelectorAll('.sportzeile').length)) > 30);
+  await marke('z1', 'Eishockey', '.schalter'); await b.klick('#z1'); await warte(150); await marke('z2', 'Tennis', '.sternknopf'); await b.klick('#z2'); await warte(150); await b.js(() => document.querySelector('.blattinhalt').scrollTo(0, 0)); await warte(300); await bild('sportwahl');
+  pruefe('Namen bleiben nach einem Tipp sichtbar', (await texte('.sportzeile')).slice(0, 8).every((t) => t.trim()), (await texte('.sportzeile')).slice(0, 8));
+  await zuBlatt(); await warte(300); await bild('sport-knoepfe'); pruefe('Mehrere Sportarten, Favorit zuerst', (await chips()) === '*Tennis+,Eishockey+,Fußball+', await chips());
+  if (await b.js(() => !!document.querySelector('.ohne'))) { await b.klick('.ohne'); await warte(300); } pruefe('Liste mischt die Sportarten und nennt sie', (await arten()).includes(','), await arten()); await bild('sport-mehrere');
+  await b.js(() => document.querySelector('#sport .rolle').scrollTo(0, 0)); await b.klick('.chip:nth-child(3)'); await warte(300); pruefe('Tipp schaltet eine Sportart aus, der Knopf bleibt', (await chips()) === '*Tennis+,Eishockey+,Fußball-', await chips());
+  await reiter('einstellungen'); await bis(() => /Sportarten sichtbar/.test(document.querySelector('#sportsicht summary').textContent)); await b.js(() => document.querySelector('#sportsicht').scrollIntoView()); await b.klick('#sportsicht summary'); await warte(300); await marke('z3', 'Eishockey'); await b.klick('#z3'); await warte(200); await b.js(() => document.querySelector('#sportsicht').parentNode.scrollIntoView()); await warte(150); await bild('sport-sichtbar');
+  pruefe('Einstellungen: eine Sportart ausgeblendet', /^(\d+) von (\d+) /.test(await text('#sportsicht summary')) && (([, a, z]) => +z - +a === 1)((await text('#sportsicht summary')).match(/^(\d+) von (\d+) /)), await text('#sportsicht summary'));
+  await reiter('sport'); await warte(300); pruefe('Ausgeblendete Sportart fehlt im Reiter Sport', (await chips()) === '*Tennis+,Fußball-', await chips());
+  await b.klick('.chip:nth-child(1)'); await warte(200); pruefe('Ohne Auswahl erklärt die App den nächsten Schritt', /Keine Sportart ausgewählt/.test(await text('.tagesliste'))); await b.klick('.chip:nth-child(1)'); await warte(200);
+
+  await reiter('einstellungen'); await b.js(() => document.querySelector('#einstellungen .rolle').scrollTo(0, 0)); await warte(300); await b.klick('.segmente button:nth-child(2)'); await b.klick('.farben button:nth-child(5)'); await warte(200);
   pruefe('Dunkel und Farbe', (await b.js(() => document.documentElement.dataset.modus + getComputedStyle(document.documentElement).getPropertyValue('--akzent'))).replace(/\s/g, '') === 'dunkel#ffab73'); await bild('einstellungen');
   await b.js(() => { const l = [...document.querySelectorAll('.schalter')].find((e) => e.textContent.trim() === 'ORF 1'); l.id = 'orf1'; l.scrollIntoView({ block: 'center' }); }); await b.klick('#orf1'); await warte(200); await bild('sender-aus');
   await reiter('programm'); await warte(700); pruefe('Ausgeblendeter Sender fehlt', !(await texte('.sender')).some((t) => t.trim() === 'ORF 1')); await bild('dunkel');
@@ -96,7 +111,7 @@ try {
 
   await b.neu(); await bis(() => document.querySelectorAll('.block.sendung').length > 10); await warte(800);
   pruefe('Einstellungen bleiben nach dem Neustart', (await b.js(() => document.documentElement.dataset.modus)) === 'dunkel' && (await texte('.sender')).slice(0, 2).map((t) => t.trim()).join() === 'ATV,ORF III', (await texte('.sender')).slice(0, 2));
-  const sw = await bis(() => navigator.serviceWorker?.controller ? 1 : 0); pruefe('Service Worker läuft', sw); await reiter('sport'); await bis(() => document.querySelector('.kal')); await warte(2500);
+  const sw = await bis(() => navigator.serviceWorker?.controller ? 1 : 0); pruefe('Service Worker läuft', sw); await reiter('sport'); await bis(() => document.querySelector('.kal')); pruefe('Sportwahl bleibt nach dem Neustart', (await chips()) === '*Tennis+', await chips()); await warte(2500);
   veraltet = true; await b.neu(); pruefe('Hinweis bei Daten älter als 24 Stunden', await bis(() => /älter als 24 Stunden\. Stand: \d\d\./.test(document.querySelector('#hinweis').innerText)), await text('#hinweis')); await bild('veraltet');
   await reiter('einstellungen'); await b.js(() => document.querySelector('.info').scrollIntoView()); await warte(200); pruefe('Einstellungen zeigen den Stand je Land', /Österreich\s+\d\d\.\d\d\./.test(await text('.info')), await text('.info')); await bild('daten');
   await reiter('sport'); await bis(() => document.querySelector('.kal')); await warte(1500);

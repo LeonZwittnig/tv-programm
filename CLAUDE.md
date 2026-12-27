@@ -31,6 +31,7 @@ Die Bedienprüfung braucht `dist/` mit Daten. Chromium: Playwright. WebKit: `apt
 - **Senderschlüssel:** `HEIMATLAND:kurzname`. Jeder Sender hat genau ein Programm, auch wenn er in mehreren Listen steht.
 - **Fehlerfall:** Schlägt ein Land fehl, gilt sein letzter guter Stand. Bei Österreich müssen die sieben Pflichtsender vorhanden sein.
 - **Live:** nur mit Hinweis in Titel, Untertitel, Beschreibung oder Kategorie. Die Quellen markieren vieles nicht (z. B. ORF-Skirennen).
+- **Sportarten:** `sportwahl` (gewählt), `sportfav` (Favoriten), `sportaus` (ausgeblendet, geht vor). Ein neuer Favorit wird gleich gewählt. Neue Sportarten sind sichtbar, aber nicht gewählt.
 - **Sprache:** Die Quellen nennen nur die Sprache des Programmtextes. Die App zeigt darum „unbekannt“.
 - **Livestream:** Werte `gratis`, `konto`, `bezahlt`, `unbekannt`. Ohne `quelle` und `geprueft` gilt `unbekannt`.
 - **Aussortiert:** Erotik, +1-Kanäle, Radio, US-Regionalsender, fremde Sender in den Listen von CH, FR, GB, IT, ES und US.

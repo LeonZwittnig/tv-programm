@@ -110,6 +110,14 @@ nav button[aria-current=page] { color: var(--akzent); font-weight: 700; }
 .griff { width: 52px; height: 52px; display: grid; place-items: center; color: var(--leise); touch-action: none; cursor: grab; }
 
 /* Sport */
+.sportkopf { display: flex; align-items: center; justify-content: space-between; } .sportkopf .knopf { color: var(--akzent); background: none; padding: 8px 4px; }
+.chips { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding: 2px 0; } .chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; min-height: 44px; padding: 0 14px; display: flex; align-items: center; gap: 6px; border-radius: 22px; border: 1px solid var(--strich); background: var(--flaeche); font-size: 15px; font-weight: 600; white-space: nowrap; }
+.chip .zeichen { width: 16px; height: 16px; }
+.chip[aria-pressed=true] { background: var(--akzent); border-color: var(--akzent); color: var(--auf); }
+.sportwahl .werkzeug { margin: 12px 0; } .sportwahl .werkzeug .knopf { flex: 1; } .knopf:disabled { opacity: .45; } .sportwahl h3 { padding: 14px 0 6px; }
+.sportzeile { display: flex; align-items: center; border-top: 1px solid var(--strich); } .sportzeile .schalter { flex: 1; min-width: 0; border-top: 0; min-height: 50px; content-visibility: visible; } /* WebKit malt neu gebaute Zeilen sonst leer. */
+.event .art { margin: 0 0 1px; font-weight: 600; font-size: 12px; }
 .wahl { display: grid; gap: 6px; } .wahl > span { font-weight: 600; }
 select, input[type=search] { width: 100%; min-height: 46px; padding: 0 12px; border: 1px solid var(--strich); border-radius: 10px; background: var(--flaeche); font-size: 16px; }
 select:focus-visible, input[type=search]:focus-visible { outline-width: 2px; outline-offset: -2px; }
