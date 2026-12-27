@@ -12,6 +12,7 @@ Node 22 genügt. Es gibt keine Abhängigkeiten.
 | App bauen | `node job/bauen.mjs` |
 | App lokal starten | `node job/server.mjs 8080`, dann `http://localhost:8080/` |
 | App bedienen und Bilder machen | `node pruefung/bedienen.mjs chromium 1` (Teil 1 oder 2, auch `webkit`) |
+| Wischen messen | `node pruefung/wischen.mjs chromium` (auch `webkit`, dort ohne Grafikkarte langsamer) |
 
 Die Bedienprüfung braucht `dist/` mit Daten. Chromium: Playwright. WebKit: `apt-get install webkit2gtk-driver xvfb`.
 
