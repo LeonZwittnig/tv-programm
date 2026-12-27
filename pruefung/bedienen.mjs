@@ -103,7 +103,7 @@ try {
   s.closeAllConnections(); await new Promise((r) => s.close(r));
   await b.neu().catch(() => {}); pruefe('Ohne Internet: App und Daten da', await bis(() => document.querySelectorAll('.block.sendung').length > 10)); await warte(1000);
   pruefe('Ohne Internet: Hinweis mit Stand', /Kein Internet[^]*Stand: \d\d\./.test(await text('#hinweis')), await text('#hinweis')); await bild('offline');
-  await b.js(() => { document.querySelector('#gitter').scrollLeft += 4 * 1440 * 7; }); await warte(1500); pruefe('Nicht geladener Tag ist klar beschriftet', (await texte('.block.fehlt')).length > 0, await texte('.block.leer')); await bild('offline-spaeter');
+  await b.js(() => { const g = document.querySelector('#gitter'); g.scrollLeft = g.scrollWidth; }); await warte(1500); pruefe('Nicht geladener Tag ist klar beschriftet', (await texte('.block.fehlt')).length > 0, await texte('.block.leer')); await bild('offline-spaeter');
   await reiter('sport'); pruefe('Ohne Internet: Sport da', await bis(() => document.querySelectorAll('.event, .tagesliste .leer').length > 0));
   await reiter('suche'); pruefe('Ohne Internet: Suche da', await (async () => { await bis(() => /Gib einen/.test(document.querySelector('.ergebnis').innerText)); await b.tippe('#suchfeld', 'Tatort'); return bis(() => document.querySelectorAll('.treffer').length > 0); })());
   }

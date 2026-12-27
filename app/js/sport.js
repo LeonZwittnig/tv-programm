@@ -67,7 +67,7 @@ function male() {
       el('p.legende', {}, el('span.l1', { textContent: 'Live-Übertragung' }), el('span.l2', { textContent: 'Keine Daten' }))),
     el('section.tagesliste', {}, el('h2', { textContent: tagName(tag, heute) }),
       !tage.has(tag) ? el('p.leer', { textContent: 'Keine Daten für diesen Tag.' }) : live.length ? gruppen(live) : el('p.leer', { textContent: 'Keine Live-Übertragung erkannt.' }),
-      teil ? el('p.leise', { textContent: `Für diesen Tag haben erst ${daten.abdeckung[tag] || 0} von ${max} Sendern Daten. Die späteren Daten enthalten keine Live-Angabe.` }) : null,
+      teil ? el('p.leise', { textContent: `Für diesen Tag haben erst ${daten.abdeckung[tag] || 0} von ${max} Sendern Daten.${zustand.index.blue ? ' Die späteren Daten enthalten keine Live-Angabe.' : ''}` }) : null,
       ohne.length ? el('button.knopf.ohne', { type: 'button', 'aria-expanded': String(offenOhne), onclick: () => { offenOhne = !offenOhne; male(); } }, `${ohne.length} ${ohne.length === 1 ? 'Sendung' : 'Sendungen'} ohne Live-Angabe`, zeichen('unten')) : null,
       offenOhne ? el('div.ohneliste', {}, gruppen(ohne)) : null,
       el('p.leise.fuss', { textContent: `Stand ${standText(s)}` })));

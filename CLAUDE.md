@@ -25,8 +25,8 @@ Die Bedienprüfung braucht `dist/` mit Daten. Chromium: Playwright. WebKit: `apt
 
 ## Entscheidungen
 - **Technik:** reine ES-Module ohne Framework. So gibt es nichts zu aktualisieren.
-- **Quellen:** epgshare01.online (alle Länder, etwa 2 bis 3 Tage). blue TV hängt Tage bis +13 an. Abschalten: `blueAktiv: false` in `job/abruf.mjs`.
-- **blue TV:** nicht dokumentierte Schnittstelle. Die Daten werden mit epgshare01 verglichen. Unter 40 % Übereinstimmung wird der Sender nicht verlängert.
+- **Quellen:** epgshare01.online (alle Länder, etwa 2 bis 3 Tage). blue TV könnte Tage bis +13 anhängen, ist aber **abgeschaltet** (`blueAktiv: false` in `job/abruf.mjs`). Grund: Die AGB verbieten, Inhalte öffentlich zugänglich zu machen. Nur nach Rückfrage beim Nutzer einschalten.
+- **blue TV (falls eingeschaltet):** nicht dokumentierte Schnittstelle. Die Daten werden mit epgshare01 verglichen. Unter 40 % Übereinstimmung wird der Sender nicht verlängert.
 - **Zeit:** intern Minuten seit 1970 in UTC. Anzeige immer Europe/Vienna. Tagesgrenzen nur über `zeitpunkt()`, nie über „+ 24 Stunden“.
 - **Senderschlüssel:** `HEIMATLAND:kurzname`. Jeder Sender hat genau ein Programm, auch wenn er in mehreren Listen steht.
 - **Fehlerfall:** Schlägt ein Land fehl, gilt sein letzter guter Stand. Bei Österreich müssen die sieben Pflichtsender vorhanden sein.

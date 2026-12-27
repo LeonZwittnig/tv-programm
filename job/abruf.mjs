@@ -10,7 +10,8 @@ import * as X from './xmltv.mjs';
 import * as blue from './blue.mjs';
 import { ordne, schreibe } from './ausgabe.mjs';
 
-export const EINSTELLUNG = { blueAktiv: true, blueTage: 13, maxMB: 60 };
+// blueAktiv: Der Nutzer hat blue TV am 27.12.2026 wegen der AGB für die öffentliche Seite abgeschaltet.
+export const EINSTELLUNG = { blueAktiv: false, blueTage: 13, maxMB: 60 };
 const EPG = 'https://epgshare01.online/epgshare01/epg_ripper_';
 const warte = (ms) => new Promise((r) => setTimeout(r, ms));
 
