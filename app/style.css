@@ -116,7 +116,7 @@ nav button[aria-current=page] { color: var(--akzent); font-weight: 700; }
 .chip .zeichen { width: 16px; height: 16px; }
 .chip[aria-pressed=true] { background: var(--akzent); border-color: var(--akzent); color: var(--auf); }
 .sportwahl .werkzeug { margin: 12px 0; } .sportwahl .werkzeug .knopf { flex: 1; } .knopf:disabled { opacity: .45; } .sportwahl h3 { padding: 14px 0 6px; }
-.sportzeile { display: flex; align-items: center; border-top: 1px solid var(--strich); } .sportzeile .schalter { flex: 1; min-width: 0; border-top: 0; min-height: 50px; content-visibility: visible; } /* WebKit malt neu gebaute Zeilen sonst leer. */
+.sportzeile { display: flex; align-items: center; border-top: 1px solid var(--strich); } .sportzeile .schalter { flex: 1; min-width: 0; border-top: 0; min-height: 50px; }
 .event .art { margin: 0 0 1px; font-weight: 600; font-size: 12px; }
 .wahl { display: grid; gap: 6px; } .wahl > span { font-weight: 600; }
 select, input[type=search] { width: 100%; min-height: 46px; padding: 0 12px; border: 1px solid var(--strich); border-radius: 10px; background: var(--flaeche); font-size: 16px; }
@@ -162,7 +162,7 @@ details { display: grid; gap: 10px; } summary { min-height: 44px; padding: 11px 
 .farben [aria-checked=true] { background: var(--erhoben); font-weight: 700; }
 .farben [aria-checked=true] i { box-shadow: 0 0 0 3px var(--flaeche), 0 0 0 5px var(--f); }
 .werkzeug { display: flex; gap: 8px; } .werkzeug input { flex: 1; min-width: 0; } .werkzeug .knopf { flex: none; font-size: 14px; padding: 8px 10px; }
-.schalter { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; border-top: 1px solid var(--strich); cursor: pointer; content-visibility: auto; contain-intrinsic-size: auto 46px; }
+.schalter { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; border-top: 1px solid var(--strich); cursor: pointer; }
 .schalter span { min-width: 0; overflow-wrap: anywhere; }
 .schalter input { flex: none; appearance: none; -webkit-appearance: none; position: relative; width: 48px; height: 28px; border-radius: 14px; background: var(--strich); border: 1px solid var(--leise); cursor: pointer; }
 .schalter input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 10px; background: var(--leise); }
@@ -170,7 +170,7 @@ details { display: grid; gap: 10px; } summary { min-height: 44px; padding: 11px 
 .schalter input:checked::after { left: 23px; background: var(--auf); }
 
 /* Bezahlsender */
-.pakete .schalter { content-visibility: visible; min-height: 54px; } .pakete h3 { padding-top: 12px; }
+.pakete .schalter { min-height: 54px; } .pakete h3 { padding-top: 12px; }
 .paketname { flex: 1; min-width: 0; min-height: 50px; display: flex; align-items: center; gap: 8px; } .paketname span { font-weight: 600; } .paketname i { display: block; font-weight: 400; font-size: 13px; }
 .paketname .zeichen { width: 18px; height: 18px; color: var(--leise); }
 .paketsender { padding-left: 26px; } .paketsender .schalter { min-height: 46px; }

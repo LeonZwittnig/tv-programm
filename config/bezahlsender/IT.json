@@ -38,12 +38,20 @@
  },
  {
   "id": "dazn",
-  "name": "DAZN und Eurosport",
+  "name": "DAZN",
   "sender": [
-   "dazn*",
-   "eurosport*"
+   "dazn*"
   ],
   "quelle": "https://www.facile.it/pay-tv/piattaforme/dazn.html",
+  "geprueft": "2026-12-27"
+ },
+ {
+  "id": "eurosport",
+  "name": "Eurosport",
+  "sender": [
+   "eurosport*"
+  ],
+  "quelle": "https://www.facile.it/pay-tv/news/offerte-paytv-per-vedere-eurosport.html",
   "geprueft": "2026-12-27"
  },
  {
@@ -53,7 +61,7 @@
    "intertv",
    "milantv"
   ],
-  "quelle": "https://www.facile.it/pay-tv/piattaforme/dazn.html",
+  "quelle": "https://en.wikipedia.org/wiki/Sky_Italia",
   "geprueft": "2026-12-27"
  },
  {
