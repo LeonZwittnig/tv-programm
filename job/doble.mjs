@@ -18,10 +18,13 @@ export function schluessel(name, vorhanden) {
   const k = `${land}:${kurz(m ? m[2] : name)}`;
   return vorhanden.has(k) ? k : null;
 }
+const ANGABEN = /^[^,·|]+,[^ ,][^·|]*$/; // "Magazine sportif,Multisports" ohne Text
 /** Trennt die Angaben am Anfang der Beschreibung ("Deportes,Boxeo | 2026 | TP · Text · País: …") vom Text. */
 export function saeubern(p) {
   const e = (s) => String(s || '').replace(/\\u([0-9a-f]{4})/gi, (_, h) => X.entziffern(`&#x${h};`));
-  let titel = e(p.titel), unter = e(p.unter); const teile = e(p.text).split(/(?:^|\s)·\s+/), kopf = teile.length > 1 || /\|/.test(teile[0]) ? teile.shift() : '';
+  let titel = e(p.titel), unter = e(p.unter); const teile = e(p.text).split(/(?:^|\s)·\s+/); let kopf = teile.length > 1 || /\|/.test(teile[0]) ? teile.shift() : '';
+  if (!kopf && ANGABEN.test(teile[0]) && teile[0].length < 60) kopf = teile.shift();
+  if ((ANGABEN.test(unter) && unter.length < 60) || /\|\s*(\d{4}\b|TP\b|\+\d|★)/.test(unter)) { kopf ||= unter; unter = ''; }
   const kat = [...(p.kat || []), ...kopf.split('|')[0].split(',')].map((x) => x.trim()).filter(Boolean);
   if (/^DIRECTO\b/.test(titel)) { titel = titel.replace(/^DIRECTO\b[\s·:]*/, ''); kat.push('Directo'); }
   const i = titel.indexOf(' · '); if (i > 0) { unter ||= titel.slice(i + 3).trim(); titel = titel.slice(0, i).trim(); }
@@ -64,9 +67,10 @@ function anteil(a, m, von, bis, v) {
 /**
  * Führt einen Sender zusammen. Ergibt { plan, art }:
  * 'gleich' – verlängert; 'tag' – epgshare01 lag einen Tag daneben, das Programm ist berichtigt; null – passt nicht.
+ * mitTag: Nur Spanien hat diesen Fehler. Dauerfüller mit immer gleichem Titel beweisen nichts.
  */
-export function vereine(a, b) {
+export function vereine(a, b, mitTag = true) {
   const g0 = gleichheit(a, b) ?? 0, frueher = a.map((p) => ({ ...p, start: p.start - TAG, ende: p.ende - TAG })), g1 = gleichheit(frueher, b) ?? 0;
-  if (g1 >= 0.4 && g1 >= g0 + 0.2) return { plan: anhaengen(anhaengen(frueher.filter((p) => p.ende <= b[0].start), b), frueher), art: 'tag' };
+  if (mitTag && new Set(a.map((p) => p.titel)).size >= 5 && g1 >= 0.4 && g1 >= g0 + 0.2) return { plan: anhaengen(anhaengen(frueher.filter((p) => p.ende <= b[0].start), b), frueher), art: 'tag' };
   return g0 >= 0.4 ? { plan: anhaengen(a, b), art: 'gleich' } : null;
 }

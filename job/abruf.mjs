@@ -87,7 +87,7 @@ export function fuehreZusammen(staende, blauStand, jetztMin, log = () => {}, dob
   if (blauStand) log(`blue: ${ok} Sender verlängert, ${schlecht.length} abgelehnt${schlecht.length ? ': ' + schlecht.join(', ') : ''}`);
   const zahl = { gleich: 0, tag: 0, fremd: 0 };
   for (const [k, l] of Object.entries(dobleStand?.plan || {})) {
-    const a = plan.get(k), v = a && l.length ? doble.vereine(a, l) : null;
+    const a = plan.get(k), v = a && l.length ? doble.vereine(a, l, k.startsWith('ES:')) : null;
     if (v) plan.set(k, v.plan); zahl[v?.art || 'fremd']++;
   }
   if (dobleStand) log(`dobleM: ${zahl.gleich} Sender verlängert, ${zahl.tag} um einen Tag berichtigt, ${zahl.fremd} passen nicht`);
