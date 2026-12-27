@@ -65,7 +65,7 @@ test('Schlägt ein Abruf fehl, bleiben die letzten gültigen Daten und ihr Stand
   const wurzel = fs.mkdtempSync(path.join(os.tmpdir(), 'tv-'));
   const gut = async (u) => { if (!u.includes('_AT1')) throw new Error('weg'); return { daten: zlib.gzipSync(datei(AT, 'Erste Fassung')), datum: null }; };
   const eins = await lauf({ wurzel, hole: gut, jetztMs: JETZT * 60000, log() {}, blueAktiv: false });
-  assert.equal(eins.fehler.length, 7);
+  assert.equal(eins.fehler.length, 12); // 7 Länder, dobleM, 4 Terminquellen
   const zwei = await lauf({ wurzel, hole: async () => { throw new Error('Quelle weg'); }, jetztMs: (JETZT + 30) * 60000, log() {}, blueAktiv: false });
   assert.equal(zwei.index.laender.AT.stand, eins.index.laender.AT.stand);
   assert.match(fs.readFileSync(path.join(wurzel, 'dist/daten/prog/AT/2026-12-27.json'), 'utf8'), /Erste Fassung/);
@@ -110,4 +110,10 @@ test('blue TV mit falschem Programm wird abgelehnt', () => {
 test('Österreichische Liste: enthält auch die deutschen Sender von Sky und DAZN', () => {
   assert.ok(inListe('AT', 'DE', 'DE', 'DE:skysportbundesliga1') && inListe('AT', 'DE', 'DE', 'DE:dazn1') && inListe('AT', 'AT', 'DE', 'DE:zdf') && inListe('DE', 'DE', 'DE', 'DE:wdr'));
   assert.ok(!inListe('AT', 'DE', 'DE', 'DE:hamburg1') && !inListe('AT', 'GB', 'GB', 'GB:skysportsf1') && !inListe('DE', 'AT', 'AT', 'AT:orf1') && !inListe('CH', 'DE', 'DE', 'DE:dazn1'));
+});
+test('Bittet der Server um Geduld, wartet der Abruf. Eine fehlende Datei fragt er nur einmal ab.', async () => {
+  let n = 0; const start = Date.now();
+  await lade('https://a.test/', { pause: 0, fetchFn: async () => (++n < 2 ? { ok: false, status: 429, headers: new Headers({ 'retry-after': '1' }) } : { ok: true, text: async () => 'da' }) });
+  assert.ok(Date.now() - start >= 950);
+  n = 0; await assert.rejects(lade('https://a.test/', { pause: 0, fetchFn: async () => { n++; return { ok: false, status: 404, headers: new Headers() }; } }), /404/); assert.equal(n, 1);
 });

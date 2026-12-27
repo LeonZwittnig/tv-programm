@@ -56,6 +56,8 @@ function senderTeil(nachAenderung) {
   zaehle(); siebe();
   return el('section', { id: 'sendersicht' }, el('h2', { textContent: 'Sender ein- und ausblenden' }), zahl, el('div.werkzeug', {}, suche, el('button.knopf', { type: 'button', textContent: 'Alle ein', onclick: alleAuf(true) }), el('button.knopf', { type: 'button', textContent: 'Alle aus', onclick: alleAuf(false) })), el('div.schalterliste', {}, schalter));
 }
+const LIZENZ = { 'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/deed.de', CC0: 'https://creativecommons.org/publicdomain/zero/1.0/deed.de' };
+const extern = (text, url) => el('a', { href: /^https:\/\//.test(url) ? url : '#', target: '_blank', rel: 'noopener noreferrer', textContent: text });
 export function zeichne(nachAenderung) {
   const w = $('#einstellungen .rolle'), i = zustand.index, rolle = w.scrollTop;
   const darstellung = (a) => { sichere(a); TV.setze(E.modus, E.farbe); zeichne(nachAenderung); };
@@ -66,7 +68,8 @@ export function zeichne(nachAenderung) {
     el('section', {}, el('h2', { textContent: 'Farbschema' }), el('div.farben', { role: 'radiogroup', 'aria-label': 'Farbschema' }, Object.entries(TV.FARBEN).map(([k, f]) => { const b = el('button', { type: 'button', role: 'radio', 'aria-checked': String(k === E.farbe), onclick: () => darstellung({ farbe: k }) }, el('i'), el('span', { textContent: f[0] })); b.style.setProperty('--f', f[document.documentElement.dataset.modus === 'dunkel' ? 2 : 1]); return b; }))),
     el('section', {}, el('label.wahl', {}, el('span', { textContent: 'Land für den Reiter Programm' }), land)),
     kontoTeil(() => { nachAenderung(false); $('#sendersicht').replaceWith(senderTeil(nachAenderung)); }), sportTeil(), senderTeil(nachAenderung),
-    el('section.info', {}, el('h2', { textContent: 'Daten' }), i ? el('dl.angaben', {}, Object.values(i.laender).map((l) => [el('dt', { textContent: l.name }), el('dd', { textContent: standText(l.stand) })]), i.blue ? [el('dt', { textContent: 'Spätere Tage' }), el('dd', { textContent: standText(i.blue) })] : null) : el('p', { textContent: 'Keine Daten.' }),
-      el('p.leise', { textContent: `Quellen: epgshare01.online${i?.blue ? ', für die späteren Tage blue TV' : ''}. Alle Zeiten sind österreichische Zeit. Favoriten und Einstellungen bleiben auf diesem Handy.` })));
+    el('section.info', {}, el('h2', { textContent: 'Daten' }), i ? el('dl.angaben', {}, Object.values(i.laender).map((l) => [el('dt', { textContent: l.name }), el('dd', { textContent: standText(l.stand) })]), i.blue ? [el('dt', { textContent: 'Spätere Tage' }), el('dd', { textContent: standText(i.blue) })] : null, i.termine?.length ? [el('dt', { textContent: 'Sporttermine' }), el('dd', { textContent: standText(i.termine.map((q) => q[3]).sort()[0]) })] : null) : el('p', { textContent: 'Keine Daten.' }),
+      el('p.leise', { textContent: `Fernsehprogramm: epgshare01.online${i?.doble ? ', dazu EPG dobleM für spätere Tage einiger Sport- und spanischer Sender' : ''}${i?.blue ? ', für die späteren Tage blue TV' : ''}. Alle Zeiten sind österreichische Zeit. Favoriten und Einstellungen bleiben auf diesem Handy.` }),
+      i?.termine?.length ? el('p.leise.quellen', {}, 'Sporttermine, gekürzt und übersetzt: ', i.termine.map(([name, url, lizenz], n) => [n ? ', ' : '', extern(name, url), lizenz ? [' (', LIZENZ[lizenz] ? extern(lizenz, LIZENZ[lizenz]) : lizenz, ')'] : '']), '.') : null));
   w.scrollTop = rolle;
 }

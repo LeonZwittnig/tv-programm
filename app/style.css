@@ -130,12 +130,16 @@ input[type=search] { -webkit-appearance: none; appearance: none; }
 .kaltag.fern::after { content: ''; position: absolute; left: calc(50% - 3.5px); bottom: 3px; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--live); }
 .kaltag.fern.gewaehlt::after { background: none; border-color: var(--auf); }
 .kaltag.live.gewaehlt::after { background: var(--auf); }
+.kaltag.termin { padding-bottom: 5px; }
+.kaltag.termin::after { content: ''; position: absolute; left: calc(50% - 5px); bottom: 5px; width: 10px; height: 3px; border-radius: 2px; background: var(--leise); }
+.kaltag.termin.gewaehlt::after { background: var(--auf); }
 .kaltag.leer { color: var(--leise); background: repeating-linear-gradient(135deg, transparent 0 4px, var(--erhoben) 4px 6px); }
 .kaltag.leer { padding: 0; }
 .legende { display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: center; margin-top: 10px; font-size: 13px; color: var(--leise); }
 .legende span::before { content: ''; display: inline-block; margin-right: 6px; vertical-align: middle; }
 .l1::before { width: 7px; height: 7px; border-radius: 4px; background: var(--live); }
 .l3::before { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--live); }
+.l4::before { width: 10px; height: 3px; border-radius: 2px; background: var(--leise); }
 .l2::before { width: 16px; height: 16px; border-radius: 4px; background: repeating-linear-gradient(135deg, transparent 0 4px, var(--strich) 4px 6px); box-shadow: inset 0 0 0 1px var(--strich); }
 .tagesliste { margin-top: 18px; display: grid; gap: 10px; }
 .liste { display: grid; gap: 6px; }
@@ -144,6 +148,7 @@ input[type=search] { -webkit-appearance: none; appearance: none; }
 .event b { display: block; font-weight: 600; font-size: 15px; line-height: 1.25; overflow-wrap: anywhere; }
 .event i { display: block; margin-top: 2px; font-size: 13px; color: var(--leise); overflow-wrap: anywhere; }
 .event .wo { text-align: right; } .event .wo b { font-size: 14px; }
+.event.termin { grid-template-columns: 62px minmax(0, 1fr); } .quellen a { color: inherit; }
 .event.laeuft, .treffer.laeuft { box-shadow: inset 0 0 0 1px var(--akzent); background: var(--lauf); }
 .event.vorbei b, .event.vorbei time { color: var(--leise); }
 .knopf[aria-expanded=true] .zeichen, .paketname[aria-expanded=true] .zeichen { transform: rotate(180deg); }

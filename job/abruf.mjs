@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { LAENDER, PFLICHT, senderAus, inListe, zoneFalsch } from './sender.mjs';
 import * as X from './xmltv.mjs';
 import * as blue from './blue.mjs';
+import * as doble from './doble.mjs';
+import { holeTermine } from './termine.mjs';
 import { ordne, schreibe } from './ausgabe.mjs';
 
 // blueAktiv: Der Nutzer hat blue TV am 27.12.2026 wegen der AGB für die öffentliche Seite abgeschaltet.
@@ -15,13 +17,15 @@ export const EINSTELLUNG = { blueAktiv: false, blueTage: 13, maxMB: 60 };
 const EPG = 'https://epgshare01.online/epgshare01/epg_ripper_';
 const warte = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** Lädt eine Adresse mit drei Versuchen. */
+/** Lädt eine Adresse mit mehreren Versuchen. Bittet der Server um Geduld (HTTP 429), wartet der Abruf so lange, höchstens zwei Minuten. */
 export async function lade(url, { versuche = 3, roh = false, fetchFn = fetch, pause = 3000 } = {}) {
-  let letzter;
+  let letzter, geduld = 0;
   for (let i = 0; i < versuche; i++) {
-    if (i) await warte(pause * i);
+    if (i) await warte(Math.max(pause * i, geduld)); geduld = 0;
     try {
       const r = await fetchFn(url, { signal: AbortSignal.timeout(90000), headers: { 'user-agent': 'Mozilla/5.0 (kompatibel; privater Programm-Abruf)' } });
+      if (r.status === 404) { versuche = 0; throw new Error('HTTP 404'); }
+      if (r.status === 429 || r.status === 503) geduld = Math.min(120, +r.headers.get('retry-after') || 0) * 1000;
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       if (!roh) return await r.text();
       return { daten: Buffer.from(await r.arrayBuffer()), datum: r.headers.get('last-modified') };
@@ -50,11 +54,12 @@ export function werteAus(land, xml, jetztMin) {
   return { sender, plan };
 }
 
+export const dateiname = (u) => (u.length > 200 ? 'wikipedia' + (u.includes('continue') ? '2' : '') : u.replace(/^https:\/\//, '').replace(/[^\w.-]+/g, '_'));
 const lies = (f) => { try { return JSON.parse(zlib.gunzipSync(fs.readFileSync(f))); } catch { return null; } };
 const schreib = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f + '.neu', zlib.gzipSync(JSON.stringify(o))); fs.renameSync(f + '.neu', f); };
 
 /** Führt alle gespeicherten Stände zusammen. */
-export function fuehreZusammen(staende, blauStand, jetztMin, log = () => {}) {
+export function fuehreZusammen(staende, blauStand, jetztMin, log = () => {}, dobleStand = null) {
   const sender = new Map(), plan = new Map(), listen = {}, stand = {};
   // Zuerst das Heimatland: Dessen Daten und Name gelten für den Sender. Österreich gewinnt gegen Deutschland.
   const reihe = Object.keys(LAENDER).filter((l) => staende[l]);
@@ -80,12 +85,20 @@ export function fuehreZusammen(staende, blauStand, jetztMin, log = () => {}) {
     const n = blue.anhaengen(a, l); if (n.length > a.length) { plan.set(k, n); ok++; }
   }
   if (blauStand) log(`blue: ${ok} Sender verlängert, ${schlecht.length} abgelehnt${schlecht.length ? ': ' + schlecht.join(', ') : ''}`);
-  return { sender, plan, listen, stand, blue: ok ? blauStand.stand : null };
+  const zahl = { gleich: 0, tag: 0, fremd: 0 };
+  for (const [k, l] of Object.entries(dobleStand?.plan || {})) {
+    const a = plan.get(k), v = a && l.length ? doble.vereine(a, l) : null;
+    if (v) plan.set(k, v.plan); zahl[v?.art || 'fremd']++;
+  }
+  if (dobleStand) log(`dobleM: ${zahl.gleich} Sender verlängert, ${zahl.tag} um einen Tag berichtigt, ${zahl.fremd} passen nicht`);
+  return { sender, plan, listen, stand, doble: dobleStand?.stand || null, blue: ok ? blauStand.stand : null };
 }
 
 export async function lauf({ wurzel, lokal, log = console.log, jetztMs = Date.now(), hole = lade, blueAktiv = EINSTELLUNG.blueAktiv }) {
   const jetztMin = Math.floor(jetztMs / 60000), z = (n) => path.join(wurzel, 'zustand', n + '.json.gz');
   const staende = {}, fehler = [];
+  // Mit --lokal kommen auch die weiteren Quellen aus dem Ordner. Dateiname = Adresse ohne Sonderzeichen.
+  const weitere = lokal ? async (u, o) => { const d = fs.readFileSync(path.join(lokal, 'weitere', dateiname(u))); return o?.roh ? { daten: d, datum: null } : d.toString('utf8'); } : hole;
   // Drei Downloads gleichzeitig. Die Auswertung läuft nacheinander, damit der Speicher reicht.
   const reihe = Object.entries(LAENDER), geladen = {};
   const laden = async (l) => (lokal ? { daten: fs.readFileSync(path.join(lokal, l.datei + '.xml.gz')) } : hole(`${EPG}${l.datei}.xml.gz`, { roh: true }));
@@ -97,7 +110,7 @@ export async function lauf({ wurzel, lokal, log = console.log, jetztMs = Date.no
       const { daten, datum, f } = geladen[land]; delete geladen[land];
       if (f) throw f;
       if (daten.length > EINSTELLUNG.maxMB * 1e6) throw new Error(`${land}: Datei zu groß`);
-      const xml = zlib.gunzipSync(daten, { maxOutputLength: 480e6 }).toString('utf8');
+      const xml = X.entpacke(daten);
       const e = werteAus(land, xml, jetztMin);
       // Stand = Zeit unseres Abrufs. Ist die Datei der Quelle selbst älter als 30 Stunden, gilt deren Datum.
       const quelle = datum ? Date.parse(datum) : jetztMs;
@@ -118,8 +131,16 @@ export async function lauf({ wurzel, lokal, log = console.log, jetztMs = Date.no
       schreib(z('blue'), blau);
     } catch (e) { fehler.push(e.message); log(`FEHLER ${e.message}. Der letzte gute Stand bleibt.`); blau = lies(z('blue')); }
   }
-  const erg = schreibe(path.join(wurzel, 'dist', 'daten'), fuehreZusammen(staende, blau, jetztMin, log), jetztMin);
-  log(`Fertig: ${Object.keys(erg.index.sender).length} Sender, ${erg.sport} Sportsendungen, davon ${erg.live} live.`);
+  let dob = null;
+  try {
+    const { daten } = await weitere(doble.ADRESSE, { roh: true });
+    const vorhanden = new Set(Object.values(staende).flatMap((s) => Object.keys(s.plan)));
+    dob = { stand: new Date(jetztMs).toISOString(), plan: doble.lesen(X.entpacke(daten), vorhanden, staende.ES?.plan) };
+    schreib(z('doble'), dob);
+  } catch (e) { fehler.push(`dobleM: ${e.message}`); log(`FEHLER dobleM: ${e.message}. Der letzte gute Stand bleibt.`); dob = lies(z('doble')); }
+  const termine = await holeTermine({ hole: weitere, liesStand: (n) => lies(z(n)), schreibStand: (n, o) => schreib(z(n), o), jetztMs, log, fehler });
+  const erg = schreibe(path.join(wurzel, 'dist', 'daten'), { ...fuehreZusammen(staende, blau, jetztMin, log, dob), termine }, jetztMin);
+  log(`Fertig: ${Object.keys(erg.index.sender).length} Sender, ${erg.sport} Sportsendungen, davon ${erg.live} live, ${erg.termine} Termine.`);
   return { ...erg, fehler };
 }
 

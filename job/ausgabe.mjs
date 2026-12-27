@@ -4,6 +4,7 @@
 //   text/AT/2026-12-27.json    { "AT:orf1": [[Start, Beschreibung], …] }
 //   suche/AT.json              Titel und Ausstrahlungen der Sender mit Heimatland AT
 //   sport.json                 Sportsendungen aller Länder
+//   termine.json               Sporttermine der nächsten Monate, ohne Sender
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -35,7 +36,7 @@ export function schreibe(ziel, daten, jetztMin) {
     summen[datei] = crypto.createHash('sha1').update(t).digest('hex').slice(0, 8);
   };
   const alt = tagPlus(tagVon(jetztMin), -1);
-  const index = { version: 1, erstellt: new Date(jetztMin * 60000).toISOString(), blue: daten.blue || null, laender: {}, sender: {} };
+  const index = { version: 1, erstellt: new Date(jetztMin * 60000).toISOString(), blue: daten.blue || null, doble: daten.doble || null, laender: {}, sender: {} };
   const da = new Set(), alle = [...daten.sender.values()].filter((s) => daten.plan.get(s.k)?.length);
   for (const s of alle) { da.add(s.k); index.sender[s.k] = [s.name, s.home]; }
 
@@ -97,7 +98,13 @@ export function schreibe(ziel, daten, jetztMin) {
   }
   sport.sort((a, b) => a[0] - b[0] || a[2] - b[2]);
   schreib('sport.json', { arten, sender, tage: [...alleTage].sort(), abdeckung, plan: sport });
+  // Termine: [Beginn oder null, Tag, letzter Tag oder 0, Sportart, Titel, Zusatz, Nummer der Quelle in index.termine]
+  const t = daten.termine || { quellen: [], plan: [] }, tArten = [], nr = (a) => (tArten.includes(a) ? tArten.indexOf(a) : tArten.push(a) - 1);
+  const plan = t.plan.map((e) => [e.min ?? null, e.tag, e.bis || 0, nr(e.art), kuerze(e.titel, 140), kuerze(e.unter || '', 120), e.q]);
+  plan.sort((a, b) => (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : (a[0] ?? Infinity) - (b[0] ?? Infinity) || 0));
+  schreib('termine.json', { arten: tArten, plan });
+  index.termine = t.quellen.map((q) => [q.name, q.url, q.lizenz, q.stand]);
   index.dateien = summen;
   fs.writeFileSync(path.join(ziel, 'index.json'), JSON.stringify(index));
-  return { index, sport: sport.length, live: sport.filter((s) => s[4]).length };
+  return { index, termine: plan.length, sport: sport.length, live: sport.filter((s) => s[4]).length };
 }

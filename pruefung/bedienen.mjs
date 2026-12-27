@@ -97,6 +97,17 @@ try {
   pruefe('Knopf „ohne Live-Angabe“', /^\d+ Sendung(en)? ohne Live-Angabe/.test(await text('.ohne')), await text('.ohne')); await bild('sport-liste'); await b.klick('.ohne'); await warte(300);
   const vorher = (await texte('.event')).length; await b.klick('.ohne'); await warte(400); pruefe('Tipp öffnet sie', (await texte('.event')).length > vorher); await b.js(() => document.querySelector('.ohne').scrollIntoView()); await warte(200); await bild('sport-ohne');
 
+  // Termine: Monate im Voraus blättern, Tag mit Termin wählen.
+  const kopf = () => text('.monat h2'), start = await kopf();
+  await b.js(() => document.querySelector('#sport .rolle').scrollTo(0, 0)); await warte(200); await b.klick('.monat .rund:last-child'); await warte(400);
+  pruefe('Kalender blättert in den nächsten Monat', (await kopf()) !== start, await kopf());
+  pruefe('Tage mit Terminen sind markiert und wählbar', (await b.js(() => document.querySelectorAll('.kaltag.termin:not([disabled])').length)) > 5); await bild('sport-monat');
+  await b.js(() => { const l = [...document.querySelectorAll('.kaltag.termin')], e = l[Math.floor(l.length * 0.7)]; e.id = 'ttag'; e.scrollIntoView({ block: 'center' }); }); await warte(200); await b.klick('#ttag'); await warte(500);
+  pruefe('Tag ohne Fernsehprogramm zeigt Termine offen', /kein Fernsehprogramm/.test(await text('.tagesliste')) && (await b.js(() => document.querySelectorAll('.event.termin').length)) > 0, (await text('.tagesliste')).slice(0, 120));
+  await b.js(() => document.querySelector('.tagesliste').scrollIntoView()); await warte(200); await bild('sport-termine');
+  await b.js(() => document.querySelector('.termine.knopf').scrollIntoView({ block: 'center' })); await b.klick('.termine.knopf'); await warte(300); pruefe('Termine klappen zu', (await b.js(() => document.querySelectorAll('.event.termin').length)) === 0);
+  await b.js(() => document.querySelector('#sport .rolle').scrollTo(0, 0)); await warte(200); await b.klick('.monat .rund:first-child'); await warte(300); await b.klick('.kaltag.heute'); await warte(400); pruefe('Zurück zu heute', /^Heute/.test(await text('.tagesliste h2')), await text('.tagesliste h2'));
+
   const marke = (id, name, sel) => b.js((id, name, sel) => { const z = [...document.querySelectorAll(sel ? '.sportzeile' : '#sportsicht .schalter')].find((e) => e.querySelector('span').firstChild.textContent.trim() === name), e = sel ? z.querySelector(sel) : z; document.getElementById(id)?.removeAttribute('id'); e.id = id; e.scrollIntoView({ block: 'center' }); }, id, name, sel);
   const chips = async () => (await b.js(() => [...document.querySelectorAll('.chip')].map((c) => (c.querySelector('svg') ? '*' : '') + c.textContent + (c.getAttribute('aria-pressed') === 'true' ? '+' : '-')))).join();
   const arten = () => b.js(() => [...new Set([...document.querySelectorAll('.event .art')].map((e) => e.textContent))].sort().join());

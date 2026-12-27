@@ -1,4 +1,6 @@
 // Liest XMLTV-Dateien. Inhalte sind nur Daten: Es wird Text gelesen, nichts ausgeführt.
+import zlib from 'node:zlib';
+export const entpacke = (daten) => zlib.gunzipSync(daten, { maxOutputLength: 480e6 }).toString('utf8');
 const NAMEN = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 export const entziffern = (s) => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, (_, t) => t.replace(/&/g, '&amp;'))
   .replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (g, e) => {

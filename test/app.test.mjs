@@ -11,7 +11,7 @@ globalThis.addEventListener ||= () => {};
 const { baueReihe, wochen } = await import('../app/js/programm.js');
 const { E, folge, lies, sportListe } = await import('../app/js/speicher.js');
 const { setzePakete, paketVon, hat, paketeIn, schaltePaket, schalteSender, sichtbar } = await import('../app/js/bezahl.js');
-const { teile, tagArt, klasse } = await import('../app/js/sport.js');
+const { teile, tagArt, klasse, termineAm, terminTage, monateVon } = await import('../app/js/sport.js');
 const { livestreams, bezahlsender } = await import('../job/bauen.mjs');
 const { schreibe } = await import('../job/ausgabe.mjs');
 
@@ -106,4 +106,13 @@ test('Ausgabe: Tage in österreichischer Zeit, Suche und Sport enthalten jeden S
   assert.deepEqual(r.index.laender.AT.tage, ['2026-12-27', '2026-12-28']); assert.equal(l('prog/AT/2026-12-27.json')['DE:zdf'][0][2], 'Fußball live'); assert.equal(l('prog/DE/2026-12-28.json')['DE:zdf'].length, 1);
   assert.equal(l('sport.json').plan.length, 1); assert.equal(l('sport.json').plan[0][4], 1); assert.equal(l('suche/DE.json').plan.length, 1); assert.equal(l('suche/AT.json').plan.length, 0);
   assert.equal(tagVon(l('sport.json').plan[0][0]), '2026-12-27'); fs.rmSync(o, { recursive: true });
+});
+test('Sport: Termine ohne Sender, auch über mehrere Tage und Monate', () => {
+  const t = [[null, '2027-01-04', '2027-01-10', 1, 'Turnier'], [null, '2027-01-05', 0, 1, 'offen'], [500, '2027-01-05', 0, 1, 'spät'], [400, '2027-01-05', 0, 1, 'früh'], [300, '2027-01-05', 0, 2, 'andere Sportart']];
+  assert.deepEqual(termineAm(t, new Set([1]), '2027-01-05').map((e) => e[4]), ['früh', 'spät', 'offen', 'Turnier']);
+  assert.deepEqual(termineAm(t, new Set([1]), '2027-01-11'), []);
+  assert.deepEqual([...terminTage(t, new Set([1]))].sort().length, 7); assert.equal(terminTage(t, new Set()).size, 0);
+  assert.deepEqual(monateVon('2026-12-31', '2027-03-01'), ['2026-12', '2027-01', '2027-02', '2027-03']);
+  const a = new Set(['a']), leer = new Set();
+  assert.equal(tagArt('a', leer, leer, leer, a), 'termin'); assert.equal(tagArt('a', a, a, leer, a), 'live'); assert.equal(tagArt('a', a, leer, leer, a), 'termin'); assert.equal(tagArt('b', a, leer, leer, a), 'leer');
 });
