@@ -92,7 +92,7 @@ export function schreibe(ziel, daten, jetztMin) {
       const a = sportart(p, s.name, s.home);
       if (!a) continue;
       if (n < 0) n = sender.push(s.k) - 1;
-      sport.push([p.start, p.ende - p.start, n, arten.indexOf(a), istLive(p, s.home) ? 1 : 0, kuerze(p.titel, 140), kuerze(p.unter || '', 140)]);
+      sport.push([p.start, p.ende - p.start, n, arten.indexOf(a), istLive(p, s.home) ? 1 : 0, kuerze(p.titel, 140), kuerze(p.unter || p.text || '', 120)]);
     }
   }
   sport.sort((a, b) => a[0] - b[0] || a[2] - b[2]);

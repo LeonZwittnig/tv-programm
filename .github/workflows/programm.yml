@@ -1,0 +1,73 @@
+name: Programmdaten und App
+
+on:
+  schedule: # Zeiten in UTC. Die Quelle erneuert ihre Dateien gegen 11:40 UTC.
+    - cron: '47 3 * * *'
+    - cron: '23 12 * * *'
+    - cron: '23 18 * * *'
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: write # nur, damit sich der Zeitplan selbst aktiv hält
+
+concurrency:
+  group: programm
+  cancel-in-progress: false
+
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      pages: ${{ steps.pages.outputs.an }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - name: Letzten guten Stand holen
+        uses: actions/cache/restore@v4
+        with:
+          path: zustand
+          key: daten-${{ github.run_id }}
+          restore-keys: daten-
+      - name: Programmdaten abrufen
+        run: node job/abruf.mjs
+      - name: App bauen
+        run: node job/bauen.mjs
+      - name: Stand sichern
+        uses: actions/cache/save@v4
+        with:
+          path: zustand
+          key: daten-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Ist GitHub Pages eingeschaltet?
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: if gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>/dev/null | grep -qx workflow; then echo "an=ja" >> "$GITHUB_OUTPUT"; else echo "an=nein" >> "$GITHUB_OUTPUT"; echo "::notice::GitHub Pages ist aus. Die App wird nicht veröffentlicht."; fi
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.pages.outputs.an == 'ja'
+        with:
+          path: dist
+      - name: Zeitplan aktiv halten # GitHub schaltet ihn sonst nach 60 Tagen ohne Commit ab.
+        if: github.event_name == 'schedule'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/programm.yml/enable"
+  veroeffentlichen:
+    needs: bauen
+    if: needs.bauen.outputs.pages == 'ja'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
