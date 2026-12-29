@@ -9,7 +9,6 @@ import { LAENDER, PFLICHT, senderAus, inListe, zoneFalsch } from './sender.mjs';
 import * as X from './xmltv.mjs';
 import * as blue from './blue.mjs';
 import * as doble from './doble.mjs';
-import { holeTermine } from './termine.mjs';
 import { ordne, schreibe } from './ausgabe.mjs';
 
 // blueAktiv: Der Nutzer hat blue TV am 27.12.2026 wegen der AGB für die öffentliche Seite abgeschaltet.
@@ -40,7 +39,7 @@ export function werteAus(land, xml, jetztMin) {
   let anzahl = 0;
   for (const c of X.sender(xml)) { anzahl++; const s = senderAus(land, c.id, c.name); if (s) ids.set(c.id, s); }
   const je = {};
-  for (const p of X.sendungen(xml, (c) => ids.has(c), (c, zone) => zoneFalsch(land, c, zone))) (je[p.ch] ||= []).push({ start: p.start, ende: p.ende, titel: p.titel, unter: p.unter === p.titel ? '' : p.unter, text: p.text, kat: p.kat, alt: p.alt });
+  for (const p of X.sendungen(xml, (c) => ids.has(c), (c, zone) => zoneFalsch(land, c, zone))) (je[p.ch] ||= []).push({ start: p.start, ende: p.ende, titel: p.titel, unter: p.unter === p.titel ? '' : p.unter, text: p.text, kat: p.kat, alt: p.alt, ...(p.neu ? { neu: 1 } : {}), ...(p.wert ? { wert: p.wert } : {}) });
   const guete = (l) => l.filter((s) => s.ende > jetztMin).length * 2 + l.filter((s) => s.text).length;
   for (const [id, s] of ids) {
     if (!je[id]) continue;
@@ -54,7 +53,7 @@ export function werteAus(land, xml, jetztMin) {
   return { sender, plan };
 }
 
-export const dateiname = (u) => (u.length > 200 ? 'wikipedia' + (u.includes('continue') ? '2' : '') : u.replace(/^https:\/\//, '').replace(/[^\w.-]+/g, '_'));
+export const dateiname = (u) => u.replace(/^https:\/\//, '').replace(/[^\w.-]+/g, '_');
 const lies = (f) => { try { return JSON.parse(zlib.gunzipSync(fs.readFileSync(f))); } catch { return null; } };
 const schreib = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f + '.neu', zlib.gzipSync(JSON.stringify(o))); fs.renameSync(f + '.neu', f); };
 
@@ -138,9 +137,8 @@ export async function lauf({ wurzel, lokal, log = console.log, jetztMs = Date.no
     dob = { stand: new Date(jetztMs).toISOString(), plan: doble.lesen(X.entpacke(daten), vorhanden, staende.ES?.plan) };
     schreib(z('doble'), dob);
   } catch (e) { fehler.push(`dobleM: ${e.message}`); log(`FEHLER dobleM: ${e.message}. Der letzte gute Stand bleibt.`); dob = lies(z('doble')); }
-  const termine = await holeTermine({ hole: weitere, liesStand: (n) => lies(z(n)), schreibStand: (n, o) => schreib(z(n), o), jetztMs, log, fehler });
-  const erg = schreibe(path.join(wurzel, 'dist', 'daten'), { ...fuehreZusammen(staende, blau, jetztMin, log, dob), termine }, jetztMin);
-  log(`Fertig: ${Object.keys(erg.index.sender).length} Sender, ${erg.sport} Sportsendungen, davon ${erg.live} live, ${erg.termine} Termine.`);
+  const erg = schreibe(path.join(wurzel, 'dist', 'daten'), fuehreZusammen(staende, blau, jetztMin, log, dob), jetztMin);
+  log(`Fertig: ${Object.keys(erg.index.sender).length} Sender, ${erg.highlights} mögliche Highlights.`);
   return { ...erg, fehler };
 }
 

@@ -39,6 +39,6 @@ export function* sendungen(xml, will = () => true, zoneFalsch = () => false) {
     const a = attr(k, 'start'), z = attr(k, 'stop'), utc = zoneFalsch(ch, a.slice(15));
     const start = xmlZeit(utc ? a.slice(0, 14) : a), ende = xmlZeit(utc ? z.slice(0, 14) : z), titel = alle(b, 'title')[0];
     if (!titel || !(ende > start) || ende - start > 48 * 60) continue;
-    yield { ch, start, ende, titel, unter: alle(b, 'sub-title')[0] || '', text: alle(b, 'desc')[0] || '', kat: alle(b, 'category'), alt: b.includes('<previously-shown'), spr: alle(b, 'language')[0] || '' };
+    yield { ch, start, ende, titel, unter: alle(b, 'sub-title')[0] || '', text: alle(b, 'desc')[0] || '', kat: alle(b, 'category'), alt: b.includes('<previously-shown'), neu: b.includes('<premiere'), wert: +(/<star-rating system="(?:TMS|Comercial)">\s*<value>([\d.]+)/.exec(b)?.[1] || 0), spr: alle(b, 'language')[0] || '' };
   }
 }

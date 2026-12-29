@@ -5,13 +5,13 @@ import { $ } from './ui.js';
 import { jetzt, tagVon, tagPlus, standText } from './zeit.js';
 import { ladePakete } from './bezahl.js';
 import * as programm from './programm.js';
-import * as sport from './sport.js';
+import * as highlights from './highlights.js';
 import * as einstellungen from './einstellungen.js';
 import * as suche from './suche.js';
 
-const REITER = ['programm', 'sport', 'einstellungen', 'suche'];
+const REITER = ['programm', 'highlights', 'einstellungen', 'suche'];
 let aktiv = 'programm', programmAlt = false, verborgenSeit = 0;
-const malen = { programm: () => (programmAlt ? (programmAlt = false, programm.zeichne()) : programm.render()), sport: sport.zeichne, einstellungen: () => einstellungen.zeichne(geaendert), suche: suche.zeichne };
+const malen = { programm: () => (programmAlt ? (programmAlt = false, programm.zeichne()) : programm.render()), highlights: highlights.zeichne, einstellungen: () => einstellungen.zeichne(geaendert), suche: suche.zeichne };
 function geaendert(land) { programmAlt = true; if (land) hinweis(); }
 
 function zeige(name) {
@@ -28,7 +28,7 @@ function hinweis() {
 /** Lädt vorab, was die App ohne Internet braucht. */
 async function sorgeVor() {
   const l = zustand.index?.laender[E.land], h = tagVon(jetzt()); if (!l || zustand.offline) return;
-  const pfade = [0, 1, 2, -1].map((n) => `prog/${E.land}/${tagPlus(h, n)}.json`).concat('sport.json', `text/${E.land}/${h}.json`).filter((p) => zustand.index.dateien[p]);
+  const pfade = [0, 1, 2, -1].map((n) => `prog/${E.land}/${tagPlus(h, n)}.json`).concat(l.tage.map((t) => `highlights/${E.land}/${t}.json`), `text/${E.land}/${h}.json`).filter((p) => zustand.index.dateien[p]);
   for (const p of pfade) await lade(p).catch(() => {});
 }
 async function gleicheAb() {
@@ -54,16 +54,16 @@ const erstes = !zustand.index;
 await gleicheAb();
 if (erstes) programm.zeichne({ sprung: jetzt() });
 
-setInterval(() => { programm.takt(); if (aktiv === 'programm') hinweis(); }, 30000);
+setInterval(() => { programm.takt(); highlights.takt(); if (aktiv === 'programm') hinweis(); }, 30000);
 TV.dunkelWunsch.addEventListener?.('change', () => TV.setze(E.modus, E.farbe));
 addEventListener('online', gleicheAb);
 addEventListener('offline', () => { zustand.offline = true; hinweis(); });
 let neueFassung = false;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { verborgenSeit = Date.now(); if (neueFassung) location.reload(); return; }
-  programm.takt();
+  programm.takt(); highlights.takt();
   // Nach längerer Pause beginnt die App wieder bei „jetzt“.
-  if (Date.now() - verborgenSeit > 20 * 60000) programm.springe(jetzt());
+  if (Date.now() - verborgenSeit > 20 * 60000) { programm.springe(jetzt()); highlights.aufHeute(); if (aktiv === 'highlights') highlights.zeichne(); }
   if (Date.now() - zustand.geprueft > 10 * 60000) gleicheAb(); else hinweis();
 });
 if ('serviceWorker' in navigator) {

@@ -11,7 +11,7 @@ export const SPORTARTEN = [
   ['Snowboard & Freestyle', /\b(snowboard\w*|freestyle ski\w*|ski freestyle|ski ?cross|freeski\w*|slopestyle|halfpipe|big air|freeride world tour)\b/],
   ['Ski Alpin', /\b(ski alpin\w*|ski weltcup|alpinski|alpine skiing|sci alpino|esqui alpino|(riesen)?slalom|super g|superg|weltcup abfahrt|abfahrt (der )?(herren|damen)|(herren|damen) ?abfahrt|discesa libera|slalom geant|slalom gigante|fis ski world cup|hahnenkamm ?rennen)\b/],
   ['Skibergsteigen', /\b(skibergsteigen|ski mountaineering|ski alpinisme)\b/],
-  ['Eishockey', /\b(eishockey|ice hockey|hockey sur glace|hockey su ghiaccio|hockey sobre hielo|nhl|svenska hockeyligan|shl|ice hockey league|del2?|iihf|spengler cup|stanley cup|championnat de hockey|ligue magnus)\b/],
+  ['Eishockey', /\b(eishockey|ice hockey|hockey sur glace|hockey su ghiaccio|hockey sobre hielo|nhl|svenska hockeyligan|shl|ice hockey league|del2?|iihf|spengler cup|coupe spengler|coppa spengler|stanley cup|championnat de hockey|ligue magnus)\b/],
   ['Eiskunstlauf', /\b(eiskunstlauf|figure skating|patinage artistique|pattinaggio (artistico|di figura)|patinaje artistico)\b/],
   ['Eisschnelllauf', /\b(eisschnelllauf|speed skating|short ?track|patinage de vitesse|pattinaggio di velocita|patinaje de velocidad)\b/],
   ['Bob & Rodeln', /\b(bobfahren|bobsport|bob weltcup|bobsleigh|bobsled|rodeln|rennrodeln|naturbahnrodeln|kunstbahnrodeln|luge|skeleton|slittino|bob und skeleton|fil weltcup)\b/],
@@ -94,15 +94,18 @@ export function sportart(s, sender, home) {
     return w || (sportKat || istLive(s, home) ? 'Weiterer Sport' : null);
   }
   // Allgemeiner Sender ohne Kategorie: nur eindeutige Titel zählen.
-  return ausTitel && EINDEUTIG.test(tu) ? ausTitel : null;
+  return ausTitel && (EINDEUTIG.test(tu) || VORNE.test(s.titel)) ? ausTitel : null;
 }
-const EINDEUTIG = /\b(weltcup|world cup|coupe du monde|coppa del mondo|copa del mundo|bundesliga|premier league|champions league|europa league|conference league|ligue [12]|serie a\b.*(giornata|calcio)|nfl|nba|nhl|mlb|ufc|formel 1|formula 1|formule 1|gran premio|grosser preis|motogp|vier ?schanzen ?tournee|tour de france|giro d italia|darts wm|pdc|wta|atp|uefa|fifa|weltmeisterschaft|europameisterschaft|world championship|copa del rey|coupe de france|coppa italia|dfb pokal|biathlon|skispringen|skisprung|ski alpin|eishockey|laliga|liga endesa|fussball live|spengler cup|top 14|six nations|snooker|wm qualifikation|landerspiel)\b/;
+const VORNE = /^(fu(ss|ß)ball|football|calcio|f[úu]tbol|eishockey|handball|tennis)\s*:/i;
+const EINDEUTIG = /\b(weltcup|world cup|coupe du monde|coppa del mondo|copa del mundo|bundesliga|premier league|champions league|europa league|conference league|ligue [12]|serie a\b.*(giornata|calcio)|nfl|nba|nhl|mlb|ufc|formel 1|formula 1|formule 1|gran premio|grosser preis|motogp|vier ?schanzen ?tournee|tour de france|giro d italia|darts wm|pdc|wta|atp|uefa|fifa|weltmeisterschaft|europameisterschaft|world championship|copa del rey|coupe de france|coppa italia|dfb pokal|biathlon|skispringen|skisprung|ski alpin|eishockey|laliga|liga endesa|fussball live|spengler|top 14|six nations|snooker|wm qualifikation|landerspiel)\b/;
 
 const NICHT_LIVE = /\b(highlights?|zusammenfassung|wiederholung|wdh|wh|aufzeichnung|vom vortag|repeat|replay|re ?live|rediffusion|rediff|differe|differita|replica|diferido|resumen|resume|sintesi|classics?|clasicos?|best of|the best|magazin|zuvor|delayed|encore|re ?air|greatest|jahresruckblick|ruckblick|retro|storia|legenden|docu\w*|doku\w*)\b/;
 const AUFZEICHNUNG = /\b(aufzeichnung|en differe|in differita|en diferido|zusammenfassung|as live|zeitversetzt|recorded)\b/;
 const LIVE_TITEL = /(^|[\s([|:–—\-"„])live($|[\s:)\]|!–—\-,."“])/i;
 const LIVE_FREMD = /\b(en direct|en vivo|in diretta|en directo|\(diretta\)|diretta|direktubertragung|liveubertragung|direkt aus)\b/;
 const LIVE_TEXT = /\b[Ll]ive[ -]?(übertrag\w*|aus|von|vom|im|in der|bei|ab|auf|dabei|coverage|action|from|at|as|broadcast|play|tennis|football|cricket|golf|racing|darts|snooker|rugby|boxing|basketball|spiel|bilder)\b|^[Ll]ive\b|\bLIVE\b/;
+/** Zusammenfassung, Wiederholung oder Aufzeichnung? */
+export const istNachlese = (s) => NICHT_LIVE.test(norm(`${s.titel} | ${s.unter || ''}`)) || AUFZEICHNUNG.test(norm(s.text || ''));
 /** Sagen die Daten ausdrücklich, dass diese Sportsendung live ist? */
 export function istLive(s, home) {
   const tu = `${s.titel} | ${s.unter || ''}`, ntu = norm(tu);

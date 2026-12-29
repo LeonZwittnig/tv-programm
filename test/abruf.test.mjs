@@ -65,7 +65,7 @@ test('Schlägt ein Abruf fehl, bleiben die letzten gültigen Daten und ihr Stand
   const wurzel = fs.mkdtempSync(path.join(os.tmpdir(), 'tv-'));
   const gut = async (u) => { if (!u.includes('_AT1')) throw new Error('weg'); return { daten: zlib.gzipSync(datei(AT, 'Erste Fassung')), datum: null }; };
   const eins = await lauf({ wurzel, hole: gut, jetztMs: JETZT * 60000, log() {}, blueAktiv: false });
-  assert.equal(eins.fehler.length, 12); // 7 Länder, dobleM, 4 Terminquellen
+  assert.equal(eins.fehler.length, 8); // 7 Länder, dobleM
   const zwei = await lauf({ wurzel, hole: async () => { throw new Error('Quelle weg'); }, jetztMs: (JETZT + 30) * 60000, log() {}, blueAktiv: false });
   assert.equal(zwei.index.laender.AT.stand, eins.index.laender.AT.stand);
   assert.match(fs.readFileSync(path.join(wurzel, 'dist/daten/prog/AT/2026-12-27.json'), 'utf8'), /Erste Fassung/);

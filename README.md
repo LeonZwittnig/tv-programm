@@ -18,13 +18,13 @@ Private TV-Programm-App für Android und iPhone. Alle Zeiten sind österreichisc
 6. Öffne ab jetzt immer das Symbol „TV“. Favoriten aus Safari gelten dort nicht.
 
 ## Bedienung
-- **Datum** antippen: Tag wählen. **Zeitleiste** antippen: Hauptzeiten.
+- **Datum** antippen: Tag wählen. **Pfeile** neben dem Datum: ein Tag vor oder zurück. Andere Tage beginnen um 9 Uhr, „Heute“ bei der aktuellen Zeit.
+- **Zeitleiste** antippen: Hauptzeiten.
 - **Sendername** antippen: Favorit markieren oder ausblenden. **Ordnen** links oben: Sender ziehen.
-- **Sport:** Tippe auf die Knöpfe oben, um Sportarten ein- und auszuschalten. „Auswählen“ zeigt alle. Der Stern macht eine Sportart zum Favoriten.
-- **Meine Bezahlsender** (Einstellungen): Schalte ein, was du hast, zum Beispiel Sky Sport oder DAZN. Alle anderen Bezahlsender fehlen in Programm, Sport und Suche.
-- **Sport** zeigt zuerst die Sender des Landes aus den Einstellungen. „Andere Länder“ öffnet den Rest.
-- **Sport im Voraus:** Blättere im Kalender mit den Pfeilen. Ein Strich markiert Tage mit Terminen. Der Sender steht dort noch nicht fest. „offen“ heißt: Die Uhrzeit fehlt noch.
-- **Einstellungen:** Hier blendest du Sender und Sportarten aus, die du nie sehen willst.
+- **Highlights:** Wähle oben den Tag. Darunter stehen das Top des Tages, Filme, Krimis und Serien, Shows und Dokus und Live-Sport. „Mehr“ zeigt den Rest. Es gilt das Land aus den Einstellungen.
+- **Highlights deiner Sender:** Neben den großen Sendern zählen auch deine Favoriten. Beim Sport zählen auch Bezahlsender, die du eingeschaltet hast.
+- **Meine Bezahlsender** (Einstellungen): Schalte ein, was du hast, zum Beispiel Sky Sport oder DAZN. Alle anderen Bezahlsender fehlen in Programm, Highlights und Suche.
+- **Einstellungen:** Hier wählst du das Land und blendest Sender aus, die du nie sehen willst.
 - Favoriten und Einstellungen bleiben auf dem Handy. Löschst du die App, sind sie weg.
 
 Technik und Entscheidungen stehen in [CLAUDE.md](CLAUDE.md).

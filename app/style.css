@@ -40,7 +40,8 @@ nav button[aria-current=page] { color: var(--akzent); font-weight: 700; }
 
 /* Programm */
 #programm .kopf { flex-direction: column; min-height: 58px; }
-#datum { display: inline-flex; align-items: center; gap: 4px; min-height: 34px; padding: 0 12px; font-size: 19px; font-weight: 700; }
+.tagwechsel { display: flex; align-items: center; } .tagwechsel .rund { height: 40px; color: var(--akzent); } .tagwechsel .rund .zeichen { width: 20px; height: 20px; }
+#datum { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; width: min(252px, 100vw - 96px); justify-content: center; padding: 0 4px; font-size: 19px; font-weight: 700; }
 #datum .zeichen { width: 18px; height: 18px; color: var(--akzent); }
 #stand { font-size: 12px; color: var(--leise); }
 #gitter { flex: 1; min-height: 0; position: relative; overflow: auto; overscroll-behavior: none; scrollbar-width: none; outline: 0; user-select: none; -webkit-user-select: none; background: var(--grund); }
@@ -90,7 +91,7 @@ nav button[aria-current=page] { color: var(--akzent); font-weight: 700; }
 .knopf.haupt { background: var(--akzent); color: var(--auf); }
 .zeiten { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .zeiten .knopf { min-height: 56px; font-size: 18px; font-variant-numeric: tabular-nums; }
-.tage, .kal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+.tage { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
 .wt { font-size: 12px; color: var(--leise); padding: 4px 0; }
 .tagknopf { min-height: 48px; display: grid; place-content: center; text-align: center; border-radius: 10px; background: var(--erhoben); line-height: 1.1; }
 .tagknopf small { font-size: 11px; }
@@ -109,52 +110,30 @@ nav button[aria-current=page] { color: var(--akzent); font-weight: 700; }
 .sternknopf { color: var(--akzent); }
 .griff { width: 52px; height: 52px; display: grid; place-items: center; color: var(--leise); touch-action: none; cursor: grab; }
 
-/* Sport */
-.sportkopf { display: flex; align-items: center; justify-content: space-between; } .sportkopf .knopf { color: var(--akzent); background: none; padding: 8px 4px; }
+/* Highlights */
+#highlights .kopf { flex-direction: column; min-height: 58px; gap: 0; } #highlights .kopf .leise { font-size: 12px; }
 .chips { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding: 2px 0; } .chips::-webkit-scrollbar { display: none; }
-.chip { flex: none; min-height: 44px; padding: 0 14px; display: flex; align-items: center; gap: 6px; border-radius: 22px; border: 1px solid var(--strich); background: var(--flaeche); font-size: 15px; font-weight: 600; white-space: nowrap; }
-.chip .zeichen { width: 16px; height: 16px; }
+.chip { flex: none; min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid var(--strich); background: var(--flaeche); font-size: 15px; font-weight: 600; white-space: nowrap; }
 .chip[aria-pressed=true] { background: var(--akzent); border-color: var(--akzent); color: var(--auf); }
-.sportwahl .werkzeug { margin: 12px 0; } .sportwahl .werkzeug .knopf { flex: 1; } .knopf:disabled { opacity: .45; } .sportwahl h3 { padding: 14px 0 6px; }
-.sportzeile { display: flex; align-items: center; border-top: 1px solid var(--strich); } .sportzeile .schalter { flex: 1; min-width: 0; border-top: 0; min-height: 50px; }
-.event .art { margin: 0 0 1px; font-weight: 600; font-size: 12px; }
+.tagesinhalt { display: grid; gap: 22px; margin-top: 16px; }
+.top { width: 100%; display: grid; gap: 6px; padding: 16px; border-radius: 14px; background: var(--akzent); color: var(--auf); }
+.top small { font-size: 13px; font-weight: 700; } .top b { font-size: 21px; line-height: 1.2; overflow-wrap: anywhere; } .top .wann { font-size: 15px; font-weight: 600; }
+.top .text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; font-size: 15px; line-height: 1.4; }
+.gruppe { display: grid; gap: 8px; }
+.eintrag { width: 100%; min-height: 56px; display: grid; grid-template-columns: 48px minmax(0, 1fr) minmax(70px, 28%); gap: 10px; align-items: start; padding: 10px 12px; border-radius: 10px; background: var(--flaeche); }
+.eintrag time { font-weight: 700; font-variant-numeric: tabular-nums; }
+.eintrag b { display: block; font-weight: 600; font-size: 15px; line-height: 1.25; overflow-wrap: anywhere; }
+.eintrag i { display: block; margin-top: 2px; font-size: 13px; color: var(--leise); overflow-wrap: anywhere; }
+.eintrag .wo { text-align: right; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; } .eintrag .live { color: var(--live); font-weight: 700; }
+.eintrag.laeuft, .treffer.laeuft { box-shadow: inset 0 0 0 1px var(--akzent); background: var(--lauf); }
+.eintrag.vorbei b, .eintrag.vorbei time, .eintrag.vorbei .wo { color: var(--leise); }
+.fussnote { text-align: center; font-size: 13px; }
 .wahl { display: grid; gap: 6px; } .wahl > span { font-weight: 600; }
 select, input[type=search] { width: 100%; min-height: 46px; padding: 0 12px; border: 1px solid var(--strich); border-radius: 10px; background: var(--flaeche); font-size: 16px; }
 select:focus-visible, input[type=search]:focus-visible { outline-width: 2px; outline-offset: -2px; }
 input[type=search] { -webkit-appearance: none; appearance: none; }
-.kalender { margin-top: 12px; padding: 6px 10px 12px; background: var(--flaeche); border-radius: 14px; }
-.monat { display: flex; align-items: center; justify-content: space-between; }
-.kaltag { position: relative; height: 42px; border-radius: 10px; text-align: center; font-variant-numeric: tabular-nums; }
-.kaltag.live { font-weight: 700; } .kaltag.live, .kaltag.fern { padding-bottom: 5px; }
-.kaltag.live::after { content: ''; position: absolute; left: calc(50% - 3px); bottom: 5px; width: 6px; height: 6px; border-radius: 3px; background: var(--live); }
-.kaltag.fern::after { content: ''; position: absolute; left: calc(50% - 3.5px); bottom: 3px; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--live); }
-.kaltag.fern.gewaehlt::after { background: none; border-color: var(--auf); }
-.kaltag.live.gewaehlt::after { background: var(--auf); }
-.kaltag.termin { padding-bottom: 5px; }
-.kaltag.termin::after { content: ''; position: absolute; left: calc(50% - 5px); bottom: 5px; width: 10px; height: 3px; border-radius: 2px; background: var(--leise); }
-.kaltag.termin.gewaehlt::after { background: var(--auf); }
-.kaltag.leer { color: var(--leise); background: repeating-linear-gradient(135deg, transparent 0 4px, var(--erhoben) 4px 6px); }
-.kaltag.leer { padding: 0; }
-.legende { display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: center; margin-top: 10px; font-size: 13px; color: var(--leise); }
-.legende span::before { content: ''; display: inline-block; margin-right: 6px; vertical-align: middle; }
-.l1::before { width: 7px; height: 7px; border-radius: 4px; background: var(--live); }
-.l3::before { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--live); }
-.l4::before { width: 10px; height: 3px; border-radius: 2px; background: var(--leise); }
-.l2::before { width: 16px; height: 16px; border-radius: 4px; background: repeating-linear-gradient(135deg, transparent 0 4px, var(--strich) 4px 6px); box-shadow: inset 0 0 0 1px var(--strich); }
-.tagesliste { margin-top: 18px; display: grid; gap: 10px; }
-.liste { display: grid; gap: 6px; }
-.event { width: 100%; min-height: 56px; display: grid; grid-template-columns: 48px minmax(0, 1fr) minmax(76px, 30%); gap: 10px; align-items: start; padding: 10px 12px; border-radius: 10px; background: var(--flaeche); }
-.event time { font-weight: 700; font-variant-numeric: tabular-nums; }
-.event b { display: block; font-weight: 600; font-size: 15px; line-height: 1.25; overflow-wrap: anywhere; }
-.event i { display: block; margin-top: 2px; font-size: 13px; color: var(--leise); overflow-wrap: anywhere; }
-.event .wo { text-align: right; } .event .wo b { font-size: 14px; }
-.event.termin { grid-template-columns: 62px minmax(0, 1fr); } .quellen a { color: inherit; }
-.event.laeuft, .treffer.laeuft { box-shadow: inset 0 0 0 1px var(--akzent); background: var(--lauf); }
-.event.vorbei b, .event.vorbei time { color: var(--leise); }
 .knopf[aria-expanded=true] .zeichen, .paketname[aria-expanded=true] .zeichen { transform: rotate(180deg); }
 details { display: grid; gap: 10px; } summary { min-height: 44px; padding: 11px 4px; font-weight: 600; color: var(--leise); cursor: pointer; }
-.ohneliste { display: grid; gap: 10px; }
-.fuss { text-align: center; }
 
 /* Einstellungen */
 #einstellungen section { padding: 14px; margin-bottom: 12px; border-radius: 14px; background: var(--flaeche); display: grid; gap: 12px; }

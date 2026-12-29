@@ -64,6 +64,15 @@ function anteil(a, m, von, bis, v) {
   }
   return n >= 20 && titel.size >= 5 ? ok / n : 0;
 }
+/** Fehlen Kategorie oder Beschreibung, gelten die Angaben derselben Sendung aus b. */
+function ergaenze(a, b) {
+  const m = new Map(b.map((p) => [p.start, p]));
+  return a.map((p) => {
+    if (p.kat?.length && p.text) return p;
+    for (let i = 0; i <= 10; i++) for (const v of [i, -i]) { const q = m.get(p.start + v); if (q && norm(q.titel) === norm(p.titel)) return { ...p, kat: p.kat?.length ? p.kat : q.kat, text: p.text || q.text }; }
+    return p;
+  });
+}
 /**
  * Führt einen Sender zusammen. Ergibt { plan, art }:
  * 'gleich' – verlängert; 'tag' – epgshare01 lag einen Tag daneben, das Programm ist berichtigt; null – passt nicht.
@@ -72,5 +81,5 @@ function anteil(a, m, von, bis, v) {
 export function vereine(a, b, mitTag = true) {
   const g0 = gleichheit(a, b) ?? 0, frueher = a.map((p) => ({ ...p, start: p.start - TAG, ende: p.ende - TAG })), g1 = gleichheit(frueher, b) ?? 0;
   if (mitTag && new Set(a.map((p) => p.titel)).size >= 5 && g1 >= 0.4 && g1 >= g0 + 0.2) return { plan: anhaengen(anhaengen(frueher.filter((p) => p.ende <= b[0].start), b), frueher), art: 'tag' };
-  return g0 >= 0.4 ? { plan: anhaengen(a, b), art: 'gleich' } : null;
+  return g0 >= 0.4 ? { plan: anhaengen(ergaenze(a, b), b), art: 'gleich' } : null;
 }

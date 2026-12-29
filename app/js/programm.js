@@ -7,7 +7,7 @@ import { zeitpunkt, uhrzeit, tagVon, tagPlus, tagName, tagKnapp, jetzt, MONATE, 
 import { oeffneOrdnen } from './ordnen.js';
 
 export const PX = 4, ZEILE = 64, VOR = 60; // Pixel je Minute, Zeilenhöhe, Abstand des Bezugspunkts vom Senderrand
-let feld, inhalt, leiste, spalte, linie, punkt, datum, standZeile;
+let feld, inhalt, leiste, spalte, linie, punkt, datum, standZeile, tagvor, tagnach;
 let basis = 0, ende = 0, land = '', sender = [], reihen = new Map(), tage = new Map(), stand = new Map();
 const bloecke = new Map(), ticks = new Map(), namen = new Map();
 let fenster = null, geplant = false, bezugsTag = '', bereit = false;
@@ -41,6 +41,8 @@ export function starte() {
   feld.addEventListener('scroll', plane, { passive: true });
   inhalt.addEventListener('click', tippe);
   datum.addEventListener('click', zeigeTage);
+  tagvor = $('#tagvor'); tagnach = $('#tagnach');
+  tagvor.addEventListener('click', () => geheZu(nachbar(-1))); tagnach.addEventListener('click', () => geheZu(nachbar(1)));
   new ResizeObserver(() => { fenster = null; plane(); }).observe(feld);
   addEventListener('online', () => { let neu = false; for (const [t, v] of tage) if (v === 'fehlt') { tage.delete(t); neu = true; } if (neu) { reihen.clear(); fenster = null; plane(); } });
 }
@@ -54,13 +56,19 @@ export function springe(m, weich = false) {
   feld.scrollTo({ left: ziel, behavior: weich && nah ? 'smooth' : 'instant' }); plane();
 }
 
+/** Beginn eines gewählten Tages: heute die aktuelle Zeit, sonst 9 Uhr. */
+export const tagesbeginn = (tag, m = jetzt()) => (tag === tagVon(m) ? m : zeitpunkt(tag, '09:00'));
+function geheZu(tag) { if (tag) springe(tagesbeginn(tag)); }
+/** Nächster Tag mit Daten in dieser Richtung. */
+function nachbar(richtung) { const l = zustand.index?.laender[land]?.tage || []; return richtung > 0 ? l.find((t) => t > bezugsTag) : l.findLast((t) => t < bezugsTag); }
+
 /** Baut den Reiter neu auf: nach neuen Daten, Länderwechsel oder geänderter Senderfolge. */
 export function zeichne({ sprung } = {}) {
   const i = zustand.index, l = i?.laender[E.land], alt = bereit ? bezug() : null, landNeu = land !== E.land;
   land = E.land;
   $('#programm .leer')?.remove();
   feld.hidden = !l;
-  if (!l) { bereit = false; $('#programm').append(el('p.leer', { textContent: zustand.offline ? 'Keine Daten. Verbinde das Handy mit dem Internet und öffne die App neu.' : 'Keine Daten für dieses Land.' })); datum.firstChild.textContent = 'Keine Daten'; standZeile.textContent = ''; return; }
+  if (!l) { bereit = false; $('#programm').append(el('p.leer', { textContent: zustand.offline ? 'Keine Daten. Verbinde das Handy mit dem Internet und öffne die App neu.' : 'Keine Daten für dieses Land.' })); datum.firstChild.textContent = 'Keine Daten'; tagvor.disabled = tagnach.disabled = true; standZeile.textContent = ''; return; }
   const erster = l.tage[0], letzter = l.tage.at(-1);
   basis = zeitpunkt(erster); ende = zeitpunkt(tagPlus(letzter, 1));
   sender = sichtbar(l.sender, land); reihen.clear(); tage.clear(); stand.clear();
@@ -102,7 +110,7 @@ export function render() {
   const sl = feld.scrollLeft, st = feld.scrollTop, w = feld.clientWidth - breite(), h = feld.clientHeight, m = Math.min(ende - 1, Math.max(basis, bezug()));
   const tag = tagVon(m);
   if (tag !== bezugsTag) {
-    bezugsTag = tag; datum.firstChild.textContent = tagName(tag);
+    bezugsTag = tag; datum.firstChild.textContent = tagName(tag); tagvor.disabled = !nachbar(-1); tagnach.disabled = !nachbar(1);
     if (tagliste.length === 0 || tagliste.basis !== basis || tagliste.ende !== ende) {
       tagliste = []; for (let t = tagVon(basis); zeitpunkt(t) < ende; t = tagPlus(t, 1)) tagliste.push([t, zeitpunkt(t), zeitpunkt(tagPlus(t, 1))]);
       tagliste.basis = basis; tagliste.ende = ende; reihen.clear();
@@ -217,10 +225,10 @@ export function wochen(liste, heute) {
 }
 function zeigeTage() {
   const l = zustand.index?.laender[land]; if (!l) return;
-  const heute = tagVon(jetzt()), uhr = uhrzeit(Math.round(bezug())), da = new Set(l.tage), alle = wochen(l.tage, heute);
+  const heute = tagVon(jetzt()), da = new Set(l.tage), alle = wochen(l.tage, heute);
   const { schliesse } = blatt('Tag wählen', [
     el('div.tage', {}, ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((t) => el('span.wt', { textContent: t })), alle.map((t, i) =>
-      el('button.tagknopf' + (t === heute ? '.heute' : '') + (t === bezugsTag ? '.gewaehlt' : ''), { type: 'button', disabled: !da.has(t), 'aria-label': tagName(t) + (da.has(t) ? '' : ', keine Daten'), 'aria-current': t === bezugsTag ? 'date' : null, onclick: () => schliesse(() => springe(zeitpunkt(t, uhr))) },
+      el('button.tagknopf' + (t === heute ? '.heute' : '') + (t === bezugsTag ? '.gewaehlt' : ''), { type: 'button', disabled: !da.has(t), 'aria-label': tagName(t) + (da.has(t) ? '' : ', keine Daten'), 'aria-current': t === bezugsTag ? 'date' : null, onclick: () => schliesse(() => geheZu(t)) },
         el('b', { textContent: String(+t.slice(8)) }), el('small', { textContent: i === 0 || t.endsWith('-01') ? MONATE[+t.slice(5, 7) - 1].slice(0, 3) : '' })))),
     el('p.leise', { textContent: 'Graue Tage haben keine Daten. An späteren Tagen haben nicht alle Sender Daten.' }),
   ]);
